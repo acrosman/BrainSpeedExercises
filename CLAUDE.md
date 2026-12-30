@@ -147,6 +147,9 @@ fields written through the Score Service.
   or in `app/games/<id>/tests/`.
 - Default environment is jsdom. Use `/** @jest-environment node */` for main-process modules and
   mock `electron-log` with `jest.unstable_mockModule` (see `app/games/registry.test.js`).
+- To test code when `window` is absent, use a separate `*.noWindow.test.js` file with the node
+  environment. Never `delete` jsdom's `window`: Node 26 throws, and CI's test job runs the
+  current LTS (`lts/*`), which can be newer than your local Node.
 - For renderer code, stub `globalThis.window.api.invoke` with `jest.fn()` and assert on the
   channel and payload.
 
