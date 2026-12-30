@@ -87,6 +87,7 @@ app/games/               Game plugins plus registry.js (main-process manifest sc
 __mocks__/               electron.js and electron-log.js mocks for Jest
 scripts/build-icons.js   Icon generation (console output allowed here)
 scripts/sound-harness/   Dev-only Electron window that plays each audioService sound
+scripts/rpm/spec.ejs     RPM spec template that forge.config.cjs passes to maker-rpm
 ```
 
 ## Process boundaries and IPC
@@ -147,6 +148,9 @@ fields written through the Score Service.
   or in `app/games/<id>/tests/`.
 - Default environment is jsdom. Use `/** @jest-environment node */` for main-process modules and
   mock `electron-log` with `jest.unstable_mockModule` (see `app/games/registry.test.js`).
+- To test code when `window` is absent, use a separate `*.noWindow.test.js` file with the node
+  environment. Never `delete` jsdom's `window`: Node 26 throws, and CI's test job runs the
+  current LTS (`lts/*`), which can be newer than your local Node.
 - For renderer code, stub `globalThis.window.api.invoke` with `jest.fn()` and assert on the
   channel and payload.
 

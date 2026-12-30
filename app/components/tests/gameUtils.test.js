@@ -19,13 +19,6 @@ describe('returnToMainMenu()', () => {
     returnToMainMenu();
     expect(received).toBeInstanceOf(CustomEvent);
   });
-
-  it('does not throw when window is undefined', () => {
-    const original = global.window;
-    delete global.window;
-    expect(() => returnToMainMenu()).not.toThrow();
-    global.window = original;
-  });
 });
 
 describe('focusHeading()', () => {

@@ -52,6 +52,8 @@ module.exports = {
       name: '@electron-forge/maker-rpm',
       platforms: ['linux'],
       config: {
+        // The default template fails on rpm 4.20 and later. The template file explains why.
+        specTemplate: path.resolve(__dirname, 'scripts/rpm/spec.ejs'),
         homepage: 'https://github.com/acrosman/BrainSpeedExercises',
         categories: ['Game', 'Education'],
       },

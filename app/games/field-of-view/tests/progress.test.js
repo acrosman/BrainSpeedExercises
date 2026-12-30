@@ -35,16 +35,6 @@ describe('saveProgress', () => {
     delete globalThis.window.api;
   });
 
-  test('does nothing when window is undefined', () => {
-    const originalWindow = globalThis.window;
-    delete globalThis.window;
-
-    expect(() => saveProgress({ thresholdMs: 100, trialsCompleted: 3, recentAccuracy: 0.8 }))
-      .not.toThrow();
-
-    globalThis.window = originalWindow;
-  });
-
   test('does nothing when window.api is undefined', () => {
     expect(() => saveProgress({ thresholdMs: 100, trialsCompleted: 3, recentAccuracy: 0.8 }))
       .not.toThrow();
