@@ -87,6 +87,7 @@ app/games/               Game plugins plus registry.js (main-process manifest sc
 __mocks__/               electron.js and electron-log.js mocks for Jest
 scripts/build-icons.js   Icon generation (console output allowed here)
 scripts/sound-harness/   Dev-only Electron window that plays each audioService sound
+scripts/rpm/spec.ejs     RPM spec template that forge.config.cjs passes to maker-rpm
 ```
 
 ## Process boundaries and IPC
