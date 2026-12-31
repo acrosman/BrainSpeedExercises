@@ -83,6 +83,7 @@ app/style.css            Only @imports app/styles/*.css (edit the sub-files, not
 app/styles/              variables, base, layout, game-card, history, game-shared, settings
 app/components/          Shared renderer services and UI (tests in app/components/tests/)
 app/progress/            progressManager.js: load/save/reset of the progress JSON (main process)
+app/menu/                appMenu.js: application menu template, with Settings (main process)
 app/settings/            settingsManager.js: load/save of the settings JSON (main process)
 app/games/               Game plugins plus registry.js (main-process manifest scanner)
 __mocks__/               electron.js and electron-log.js mocks for Jest
@@ -109,6 +110,7 @@ The renderer never touches Electron or Node APIs directly. Everything goes throu
 | `log:send`         | invoke                  | Forward a renderer log line to `electron-log`   |
 | `app:quit-ready`   | invoke                  | Renderer finished saving; main may exit         |
 | `app:before-quit`  | receive (main → renderer) | Main asks the renderer to stop the active game  |
+| `app:open-settings` | receive (main → renderer) | The Settings menu item was chosen              |
 
 To add a channel, register the handler in `main.js` and add the name to the correct allowlist
 in `app/preload.js`. Treat renderer payloads as untrusted (see `normalizeRendererLogPayload`

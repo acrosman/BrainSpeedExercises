@@ -84,12 +84,24 @@ describe('preload.js', () => {
       expect(callback).toHaveBeenCalledWith('extra-arg');
     });
 
+    it('keeps listening on the app:open-settings channel', () => {
+      const callback = jest.fn();
+      api.receive('app:open-settings', callback);
+
+      expect(mockIpcRenderer.once).not.toHaveBeenCalled();
+      const [channel, handler] = mockIpcRenderer.on.mock.calls[0];
+      expect(channel).toBe('app:open-settings');
+      handler({}, 'extra-arg');
+      expect(callback).toHaveBeenCalledWith('extra-arg');
+    });
+
     it('does not register a listener for a blocked channel', () => {
       api.receive('blocked_channel', jest.fn());
       const blockedCall = mockIpcRenderer.once.mock.calls.find(
         ([channel]) => channel === 'blocked_channel',
       );
       expect(blockedCall).toBeUndefined();
+      expect(mockIpcRenderer.on).not.toHaveBeenCalled();
     });
   });
 });

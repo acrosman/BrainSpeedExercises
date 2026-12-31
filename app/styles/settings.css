@@ -1,34 +1,9 @@
 /* ── Settings ────────────────────────────────────────────────────────────────
  *
- * The header's Settings button and the settings dialog. The dialog reuses the
- * modal shell from history.css (.history-panel*).
+ * The settings dialog. It reuses the modal shell from history.css
+ * (.history-panel*).
  * Depends on: variables.css, history.css
  */
-
-.masthead {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-4);
-}
-
-.masthead__settings-btn {
-  flex-shrink: 0;
-  background: transparent;
-  border: 1.5px solid var(--btn-secondary-border);
-  border-radius: var(--radius-md);
-  padding: 0.5rem 1rem;
-  font-family: var(--font-body);
-  font-size: 0.9375rem;
-  font-weight: 700;
-  color: var(--btn-secondary-text);
-  cursor: pointer;
-  transition: background-color var(--transition-quick);
-}
-
-.masthead__settings-btn:hover {
-  background-color: var(--btn-secondary-hover-bg);
-}
 
 .history-panel__inner.settings-panel__inner {
   max-width: 420px;

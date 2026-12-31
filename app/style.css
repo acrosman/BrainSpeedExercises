@@ -12,7 +12,7 @@
  *   4. game-card  — game tile component + play-time summary bar
  *   5. history    — history modal, bar chart, and summary table
  *   6. game-shared — shared in-game UI (welcome panel, end panel, buttons, trend chart)
- *   7. settings   — header Settings button and settings dialog
+ *   7. settings   — settings dialog
  */
 
 @import url('./styles/fonts.css');

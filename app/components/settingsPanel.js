@@ -1,5 +1,5 @@
 /**
- * settingsPanel.js — The Settings dialog opened from the header.
+ * settingsPanel.js — The Settings dialog opened from the application menu.
  *
  * Wires the static dialog markup in index.html to the settings and audio services. The
  * dialog can be open during a game, so it keeps key presses from reaching the game.
@@ -8,6 +8,7 @@
  */
 
 import { playSuccessSound, setMasterVolume } from './audioService.js';
+import { focusHeading } from './gameUtils.js';
 import { getAppSettings, saveAppSettings } from './settingsService.js';
 
 /**
@@ -23,24 +24,39 @@ function showVolume(slider, label) {
 }
 
 /**
- * Wire the Settings button and dialog. Does nothing when the markup is missing.
+ * Wire the Settings dialog.
+ *
+ * @returns {() => void} Opens the dialog. Does nothing when the dialog is already open or its
+ *   markup is missing.
  */
 export function initSettingsPanel() {
   const panel = document.getElementById('settings-panel');
-  const openBtn = document.getElementById('settings-btn');
   const closeBtn = document.getElementById('settings-close-btn');
   const slider = document.getElementById('settings-volume');
   const label = document.getElementById('settings-volume-value');
-  if (!panel || !openBtn || !closeBtn || !slider) return;
+  if (!panel || !closeBtn || !slider) return () => {};
 
   /** Elements this dialog made inert, so closing restores only those. */
   let isolated = [];
 
+  /** Whether another open dialog had made this one inert. */
+  let wasInert = false;
+
+  /** Element that had focus when the dialog opened. @type {Element|null} */
+  let previousFocus = null;
+
   /** Show the dialog with the saved values and make the rest of the page inert. */
   function open() {
+    if (!panel.hidden) return;
+    previousFocus = document.activeElement;
     slider.value = String(Math.round(getAppSettings().masterVolume * 100));
     showVolume(slider, label);
     panel.hidden = false;
+    // Play History makes everything else inert, this dialog included. Opening on top of it
+    // has to undo that, or this dialog could not take focus.
+    wasInert = panel.hasAttribute('inert');
+    panel.removeAttribute('inert');
+    panel.removeAttribute('aria-hidden');
     isolated = [...document.body.children]
       .filter((el) => el !== panel && !el.hasAttribute('inert'));
     isolated.forEach((el) => {
@@ -50,7 +66,10 @@ export function initSettingsPanel() {
     closeBtn.focus();
   }
 
-  /** Hide the dialog and return focus to the button that opened it. */
+  /**
+   * Hide the dialog and return focus to where it was. If a game replaced that control in the
+   * meantime, focus goes to the heading of the current screen (WCAG 2.4.3).
+   */
   function close() {
     panel.hidden = true;
     isolated.forEach((el) => {
@@ -58,10 +77,16 @@ export function initSettingsPanel() {
       el.removeAttribute('aria-hidden');
     });
     isolated = [];
-    openBtn.focus();
+    if (wasInert) {
+      panel.setAttribute('inert', '');
+      panel.setAttribute('aria-hidden', 'true');
+    }
+    previousFocus.focus();
+    if (document.activeElement !== previousFocus) {
+      focusHeading(document.getElementById('game-container'));
+    }
   }
 
-  openBtn.addEventListener('click', open);
   closeBtn.addEventListener('click', close);
   panel.addEventListener('click', (event) => {
     if (event.target === panel) close();
@@ -82,4 +107,6 @@ export function initSettingsPanel() {
     void saveAppSettings({ masterVolume: Number(slider.value) / 100 });
     playSuccessSound();
   });
+
+  return open;
 }

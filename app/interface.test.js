@@ -135,6 +135,20 @@ describe('interface.js', () => {
       expect(invoke).toHaveBeenCalledWith('app:quit-ready');
     });
 
+    it('opens the Settings dialog when the menu asks for it', async () => {
+      setupApi();
+      document.body.insertAdjacentHTML('beforeend', '<div id="settings-panel" hidden>'
+        + '<button id="settings-close-btn"></button>'
+        + '<input id="settings-volume" type="range"></div>');
+      await domReadyCallback();
+
+      const [, onOpenSettings] = window.api.receive.mock.calls
+        .find(([channel]) => channel === 'app:open-settings');
+      await onOpenSettings();
+
+      expect(document.getElementById('settings-panel').hidden).toBe(false);
+    });
+
     it('appends an aria-live polite announcer to the body', async () => {
       setupApi();
       await domReadyCallback();

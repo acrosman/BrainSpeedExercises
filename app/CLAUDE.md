@@ -1,7 +1,7 @@
 # app/
 
 The renderer shell, shared components, styles, and the preload and progress modules. Everything
-here except `preload.js`, `progress/`, and `settings/` runs in the renderer. Components are documented in
+here except `preload.js`, `progress/`, `settings/`, and `menu/` runs in the renderer. Components are documented in
 [components/CLAUDE.md](components/CLAUDE.md) and game plugins in
 [games/CLAUDE.md](games/CLAUDE.md).
 
@@ -10,8 +10,7 @@ here except `preload.js`, `progress/`, and `settings/` runs in the renderer. Com
 Static structure that `interface.js` wires up by ID:
 
 - A "Skip to games" link targeting `#game-selector`. Any rebuilt selector must keep that ID.
-- `<header>`, `<nav aria-label="Game selection">`, and `<footer>`. The header holds
-  `#settings-btn`, so Settings is available on the menu and during games.
+- `<header>`, `<nav aria-label="Game selection">`, and `<footer>`.
 - `#settings-panel`: the Settings modal, wired by `components/settingsPanel.js`.
 - `<main id="game-container">`: holds `<section id="game-selector">` on the menu. While a game
   is running, it holds the game's HTML instead.
@@ -31,7 +30,8 @@ On `DOMContentLoaded` it:
 1. Creates a shared `sr-only` `aria-live` announcer used for shell-level messages.
 2. Registers the `app:before-quit` handler. It awaits `activePlugin.stop()`, then invokes
    `app:quit-ready`, after `flushSettings()`.
-3. Loads the settings, applies the master volume, and wires the Settings dialog.
+3. Loads the settings, applies the master volume, and wires the Settings dialog to
+   `app:open-settings`.
 4. Loads progress for the `'default'` player and the game manifests, and renders one
    `createGameCard` per manifest.
 5. Listens for `game:select` (dispatched by a game card). It removes the selector, hides the
@@ -70,8 +70,10 @@ modal that is not a direct child of `<body>`, such as the tutorial overlay, must
 siblings at every level inert instead (see "Slides" in
 [components/CLAUDE.md](components/CLAUDE.md)).
 
-The Settings dialog reuses the `.history-panel*` modal classes. Because it can open during a
-game, it also stops `keydown` from reaching the games' `document` listeners. It does not pause
+The Settings dialog reuses the `.history-panel*` modal classes. It has no button on
+the page: it opens from the application menu (see "Application menu"), so it returns focus to
+whatever had it, or to the screen's heading if that control is gone. Because it can open during
+a game, it also stops `keydown` from reaching the games' `document` listeners. It does not pause
 the game.
 
 ## Styles (`style.css`, `styles/`)
@@ -97,7 +99,7 @@ which keep their own frozen `--stim-*` colors (see below and
 | `game-card.css` | Game cards (specimen plates: framed thumbnail, stats list, Play button) and the play-time ledger strip |
 | `history.css` | History modal (uses `--scrim` for its backdrop), charts, table |
 | `game-shared.css` | Shared game title rule, stats strip (`.game-hud`), welcome panel and its photosensitivity warning (`.game-flash-warning`), end panel, results ledger, buttons, trend chart, tutorial overlay, callout halo (`.tutorial-callout`), practice coach and marker |
-| `settings.css` | Header Settings button and the Settings dialog's width and slider |
+| `settings.css` | The Settings dialog's width and slider |
 
 - Use `var(--token)` instead of hard-coded colors, radii, or transitions. When you add a token
   to `variables.css`, record its contrast ratio in a comment, as the text tokens do. All
@@ -134,10 +136,16 @@ This is a CommonJS module. It exposes exactly two functions:
 
 - `window.api.invoke(channel, data)`: rejects with `Blocked IPC channel` if the channel is not in
   its allowlist.
-- `window.api.receive(channel, cb)`: registers a one-time `ipcRenderer.once` listener, and
-  silently ignores channels that are not in its receive allowlist.
+- `window.api.receive(channel, cb)`: registers a listener, which fires once for
+  `app:before-quit` and every time for `app:open-settings`. It silently ignores channels that are not in its receive allowlist.
 
 Do not expose anything else on `window.api`.
+
+## Application menu (`menu/appMenu.js`)
+
+`buildMenuTemplate` runs in the main process and replaces Electron's default menu. Settings
+(Cmd+, or Ctrl+,) is in the app menu on macOS and the File menu elsewhere. Choosing it sends
+`app:open-settings`; `openSettings` in `main.js` first creates a window if macOS has none open.
 
 ## Settings persistence (`settings/settingsManager.js`)
 

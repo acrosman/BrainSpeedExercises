@@ -41,16 +41,19 @@ contextBridge.exposeInMainWorld('api', {
   },
 
   /**
-   * Register a one-time listener for a message pushed from the main process.
-   * The listener is automatically removed after it fires once.
+   * Register a listener for a message pushed from the main process.
+   * The quit listener fires once and is then removed; the others fire every time.
    * Silently ignores requests for channels not on the allowlist.
    * @param {string} channel - The IPC channel to listen on.
    * @param {Function} callback - Callback invoked when the message arrives.
    */
   receive: (channel, callback) => {
-    const validChannels = ['app:before-quit'];
-    if (validChannels.includes(channel)) {
+    const onceChannels = ['app:before-quit'];
+    const repeatChannels = ['app:open-settings'];
+    if (onceChannels.includes(channel)) {
       ipcRenderer.once(channel, (_event, ...args) => callback(...args));
+    } else if (repeatChannels.includes(channel)) {
+      ipcRenderer.on(channel, (_event, ...args) => callback(...args));
     }
   },
 });

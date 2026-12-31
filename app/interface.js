@@ -246,9 +246,17 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 
   // Settings come first, so the volume applies and games get them as soon as they load.
-  await loadSettings();
+  const settingsLoaded = loadSettings();
+  const openSettings = initSettingsPanel();
+  // The application menu's Settings item. Registered before waiting, so none is missed.
+  if (window.api && typeof window.api.receive === 'function') {
+    window.api.receive('app:open-settings', async () => {
+      await settingsLoaded;
+      openSettings();
+    });
+  }
+  await settingsLoaded;
   setMasterVolume(getAppSettings().masterVolume);
-  initSettingsPanel();
 
   // Load player progress (default player)
   let progress = {};

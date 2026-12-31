@@ -20,11 +20,16 @@ const BODY = new DOMParser().parseFromString(html, 'text/html').body.innerHTML;
 const byId = (id) => document.getElementById(id);
 
 describe('settingsPanel', () => {
+  /** Opens the dialog. */
+  let open;
+
   beforeEach(() => {
     jest.clearAllMocks();
     document.body.innerHTML = BODY;
-    initSettingsPanel();
-    byId('settings-btn').click();
+    open = initSettingsPanel();
+    byId('game-container').innerHTML = '<h2>Game</h2><button id="answer">Answer</button>';
+    byId('answer').focus();
+    open();
   });
 
   test('opens with the saved volume and focuses the close button', () => {
@@ -59,7 +64,7 @@ describe('settingsPanel', () => {
 
     expect(byId('settings-panel').hidden).toBe(true);
     expect(byId('game-container').hasAttribute('inert')).toBe(false);
-    expect(document.activeElement).toBe(byId('settings-btn'));
+    expect(document.activeElement).toBe(byId('answer'));
   });
 
   test('stays open on a click inside the dialog', () => {
@@ -83,15 +88,50 @@ describe('settingsPanel', () => {
     byId('settings-close-btn').click();
     document.querySelector('footer').setAttribute('inert', '');
 
-    byId('settings-btn').click();
+    open();
     byId('settings-close-btn').click();
 
     expect(document.querySelector('footer').hasAttribute('inert')).toBe(true);
   });
 
+  test('ignores a second open, so closing still restores the page', () => {
+    byId('settings-volume').value = '70';
+    open();
+    expect(byId('settings-volume').value).toBe('70');
+
+    byId('settings-close-btn').click();
+
+    expect(byId('game-container').hasAttribute('inert')).toBe(false);
+    expect(document.activeElement).toBe(byId('answer'));
+  });
+
+  test('can open over a dialog that made it inert, and restores that on close', () => {
+    byId('settings-close-btn').click();
+    const panel = byId('settings-panel');
+    panel.setAttribute('inert', '');
+    panel.setAttribute('aria-hidden', 'true');
+
+    open();
+    expect(panel.hasAttribute('inert')).toBe(false);
+    expect(panel.hasAttribute('aria-hidden')).toBe(false);
+    expect(byId('history-panel').hasAttribute('inert')).toBe(true);
+
+    byId('settings-close-btn').click();
+    expect(panel.hasAttribute('inert')).toBe(true);
+    expect(byId('history-panel').hasAttribute('inert')).toBe(false);
+  });
+
+  test('focuses the screen heading when the previous control is gone', () => {
+    byId('answer').remove();
+
+    byId('settings-close-btn').click();
+
+    expect(document.activeElement).toBe(document.querySelector('#game-container h2'));
+  });
+
   test('does nothing without the markup', () => {
     document.body.innerHTML = '';
 
-    expect(() => initSettingsPanel()).not.toThrow();
+    expect(() => initSettingsPanel()()).not.toThrow();
   });
 });
