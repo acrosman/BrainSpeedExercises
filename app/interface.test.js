@@ -124,6 +124,17 @@ describe('interface.js', () => {
       expect(invoke).toHaveBeenCalledWith('games:list');
     });
 
+    it('loads settings and saves them before confirming quit', async () => {
+      const invoke = setupApi();
+      await domReadyCallback();
+      expect(invoke).toHaveBeenCalledWith('settings:load');
+
+      const onBeforeQuit = window.api.receive.mock.calls[0][1];
+      await onBeforeQuit();
+
+      expect(invoke).toHaveBeenCalledWith('app:quit-ready');
+    });
+
     it('appends an aria-live polite announcer to the body', async () => {
       setupApi();
       await domReadyCallback();
@@ -245,7 +256,10 @@ describe('interface.js', () => {
       await domReadyCallback();
       dispatchGameSelect();
       await flush();
-      expect(mockGameInit).toHaveBeenCalledWith(document.getElementById('game-container'));
+      expect(mockGameInit).toHaveBeenCalledWith(
+        document.getElementById('game-container'),
+        expect.objectContaining({ saveSettings: expect.any(Function) }),
+      );
     });
 
     it('sets the announcer text after loading the game', async () => {
@@ -416,7 +430,10 @@ describe('interface.js', () => {
       await flush();
 
       expect(invoke).toHaveBeenCalledWith('games:load', 'fast-piggie');
-      expect(mockGameInit).toHaveBeenCalledWith(document.getElementById('game-container'));
+      expect(mockGameInit).toHaveBeenCalledWith(
+        document.getElementById('game-container'),
+        expect.objectContaining({ saveSettings: expect.any(Function) }),
+      );
     });
   });
 

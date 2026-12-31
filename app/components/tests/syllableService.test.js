@@ -95,6 +95,7 @@ let mockCtx = null;
 
 jest.unstable_mockModule('../audioService.js', () => ({
   getAudioContext: jest.fn(() => mockCtx),
+  getAudioOutput: jest.fn((ctx) => ctx.destination),
 }));
 
 const {

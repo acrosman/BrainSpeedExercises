@@ -1,7 +1,7 @@
 # app/
 
 The renderer shell, shared components, styles, and the preload and progress modules. Everything
-here except `preload.js` and `progress/` runs in the renderer. Components are documented in
+here except `preload.js`, `progress/`, and `settings/` runs in the renderer. Components are documented in
 [components/CLAUDE.md](components/CLAUDE.md) and game plugins in
 [games/CLAUDE.md](games/CLAUDE.md).
 
@@ -10,7 +10,9 @@ here except `preload.js` and `progress/` runs in the renderer. Components are do
 Static structure that `interface.js` wires up by ID:
 
 - A "Skip to games" link targeting `#game-selector`. Any rebuilt selector must keep that ID.
-- `<header>`, `<nav aria-label="Game selection">`, and `<footer>`.
+- `<header>`, `<nav aria-label="Game selection">`, and `<footer>`. The header holds
+  `#settings-btn`, so Settings is available on the menu and during games.
+- `#settings-panel`: the Settings modal, wired by `components/settingsPanel.js`.
 - `<main id="game-container">`: holds `<section id="game-selector">` on the menu. While a game
   is running, it holds the game's HTML instead.
 - `#play-time-bar`: today's total play time and the `#view-history-btn` button. It is hidden
@@ -28,13 +30,15 @@ On `DOMContentLoaded` it:
 
 1. Creates a shared `sr-only` `aria-live` announcer used for shell-level messages.
 2. Registers the `app:before-quit` handler. It awaits `activePlugin.stop()`, then invokes
-   `app:quit-ready`.
-3. Loads progress for the `'default'` player and the game manifests, and renders one
+   `app:quit-ready`, after `flushSettings()`.
+3. Loads the settings, applies the master volume, and wires the Settings dialog.
+4. Loads progress for the `'default'` player and the game manifests, and renders one
    `createGameCard` per manifest.
-4. Listens for `game:select` (dispatched by a game card). It removes the selector, hides the
-   play-time bar, remembers the game ID, and loads the game (`loadAndInitGame`). After
+5. Listens for `game:select` (dispatched by a game card). It removes the selector, hides the
+   play-time bar, remembers the game ID, and loads the game (`loadAndInitGame`), passing
+   `createGameContext(manifest)` to `init()`. After
    `init()`, focus moves to the game's title `<h2>` (`focusHeading`).
-5. Listens for `bsx:return-to-main-menu`. It clears the container, removes the game's
+6. Listens for `bsx:return-to-main-menu`. It clears the container, removes the game's
    stylesheet (`#active-game-stylesheet`), rebuilds `#game-selector` **inside
    `#game-container`**, reloads progress and manifests, and refreshes the cards, play-time bar,
    and History button handler. When it returns from a game, `focusGameCard` moves focus to the
@@ -66,6 +70,10 @@ modal that is not a direct child of `<body>`, such as the tutorial overlay, must
 siblings at every level inert instead (see "Slides" in
 [components/CLAUDE.md](components/CLAUDE.md)).
 
+The Settings dialog reuses the `.history-panel*` modal classes. Because it can open during a
+game, it also stops `keydown` from reaching the games' `document` listeners. It does not pause
+the game.
+
 ## Styles (`style.css`, `styles/`)
 
 **Design motif: Field Notebook.** The app looks like a naturalist's notebook: warm paper
@@ -78,7 +86,7 @@ which keep their own frozen `--stim-*` colors (see below and
 [games/CLAUDE.md](games/CLAUDE.md)).
 
 `style.css` only `@import`s the sub-files, in this order: `fonts` → `variables` → `base` →
-`layout` → `game-card` → `history` → `game-shared`.
+`layout` → `game-card` → `history` → `game-shared` → `settings`.
 
 | File | Contents |
 | --- | --- |
@@ -89,6 +97,7 @@ which keep their own frozen `--stim-*` colors (see below and
 | `game-card.css` | Game cards (specimen plates: framed thumbnail, stats list, Play button) and the play-time ledger strip |
 | `history.css` | History modal (uses `--scrim` for its backdrop), charts, table |
 | `game-shared.css` | Shared game title rule, stats strip (`.game-hud`), welcome panel and its photosensitivity warning (`.game-flash-warning`), end panel, results ledger, buttons, trend chart, tutorial overlay, callout halo (`.tutorial-callout`), practice coach and marker |
+| `settings.css` | Header Settings button and the Settings dialog's width and slider |
 
 - Use `var(--token)` instead of hard-coded colors, radii, or transitions. When you add a token
   to `variables.css`, record its contrast ratio in a comment, as the text tokens do. All
@@ -129,6 +138,12 @@ This is a CommonJS module. It exposes exactly two functions:
   silently ignores channels that are not in its receive allowlist.
 
 Do not expose anything else on `window.api`.
+
+## Settings persistence (`settings/settingsManager.js`)
+
+This runs in the main process only, behind the `settings:*` IPC handlers. It reads and writes
+`<userData>/settings.json` atomically. A missing or corrupt file loads as `{}`. Defaults and
+per-setting validation live in `components/settingsService.js`.
 
 ## Progress persistence (`progress/progressManager.js`)
 

@@ -998,3 +998,19 @@ describe('interface.html live regions', () => {
     expect(toggle.labels[0].textContent.trim()).toBe('Show target image');
   });
 });
+
+describe('saved settings', () => {
+  test('init shows the target setting and a change is saved', () => {
+    const container = buildContainer();
+    document.body.appendChild(container);
+    const saveSettings = jest.fn();
+
+    plugin.init(container, { settings: { showTargetImage: false }, saveSettings });
+
+    const toggle = container.querySelector('#osm-target-toggle');
+    expect(toggle.checked).toBe(false);
+    toggle.click();
+    expect(saveSettings).toHaveBeenCalledWith({ showTargetImage: true });
+    container.remove();
+  });
+});

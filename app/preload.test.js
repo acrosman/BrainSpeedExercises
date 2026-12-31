@@ -49,7 +49,7 @@ describe('preload.js', () => {
   describe('invoke', () => {
     it.each([
       'games:list', 'games:load', 'progress:save', 'progress:load', 'progress:reset', 'log:send',
-      'app:quit-ready',
+      'app:quit-ready', 'settings:load', 'settings:save',
     ])(
       'calls ipcRenderer.invoke for allowed channel "%s"',
       async (channel) => {

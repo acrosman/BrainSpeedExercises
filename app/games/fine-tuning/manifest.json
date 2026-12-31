@@ -5,5 +5,8 @@
   "version": "0.1.0",
   "entryPoint": "index.js",
   "thumbnail": "images/thumbnail.jpg",
-  "author": "BrainSpeed Exercises"
+  "author": "BrainSpeed Exercises",
+  "settings": {
+    "voice": ""
+  }
 }

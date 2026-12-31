@@ -58,7 +58,8 @@ since the levels above it are no faster.
 
 A `document`-level Space listener (`attachGlobalKeyListener` / `detachGlobalKeyListener`) makes
 Space work wherever focus is. The reaction-zone button also slaps when clicked. A checkbox toggles
-the hint text under the cards (`updateHintVisibility()`). A session starts with focus on the
+the hint text under the cards (`updateHintVisibility()`). Both checkboxes are saved as the
+`cardSound` and `showHints` settings. A session starts with focus on the
 reaction zone. The Space handler calls `preventDefault()`, so Space on the focused button counts
 once, not twice.
 

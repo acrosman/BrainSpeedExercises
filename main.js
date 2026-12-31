@@ -21,6 +21,7 @@ import {
   listGameImages,
   resolveInside,
 } from './app/games/registry.js';
+import { loadSettings, saveSettings } from './app/settings/settingsManager.js';
 
 debug();
 
@@ -183,6 +184,10 @@ ipcMain.handle('progress:load', async (event, { playerId }) => loadProgress(play
 ipcMain.handle('progress:save', async (event, { playerId, data }) => saveProgress(playerId, data));
 
 ipcMain.handle('progress:reset', async (event, { playerId }) => resetProgress(playerId));
+
+ipcMain.handle('settings:load', async () => loadSettings());
+
+ipcMain.handle('settings:save', async (event, data) => saveSettings(data));
 
 /**
  * Renderer confirms that in-progress game state has been saved.

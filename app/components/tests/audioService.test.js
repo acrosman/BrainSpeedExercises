@@ -11,6 +11,7 @@ import {
   describe,
   test,
   expect,
+  afterEach,
 } from '@jest/globals';
 
 /**
@@ -90,6 +91,8 @@ const {
   playShuffleSound,
   SHUFFLE_SOUND_DURATION_S,
   playSweepPair,
+  setMasterVolume,
+  getAudioOutput,
   SWEEP_LOW_FREQ_HZ,
   SWEEP_HIGH_FREQ_HZ,
 } = audioModule;
@@ -454,7 +457,8 @@ describe('playCardFlickSound', () => {
 
     playCardFlickSound();
     const swishGain = mockCtx.createGain.mock.results[0].value;
-    const snapGain = mockCtx.createGain.mock.results[1].value;
+    // results[1] is the master volume node, created when the swish is connected.
+    const snapGain = mockCtx.createGain.mock.results[2].value;
     expect(swishGain.gain.exponentialRampToValueAtTime)
       .toHaveBeenCalledWith(0.075, expect.any(Number));
     expect(snapGain.gain.exponentialRampToValueAtTime)
@@ -661,7 +665,8 @@ describe('playSweepPair', () => {
       .not.toThrow();
     // One oscillator per sweep → 2 total
     expect(mockCtx.createOscillator).toHaveBeenCalledTimes(2);
-    expect(mockCtx.createGain).toHaveBeenCalledTimes(2);
+    // One gain per sweep, plus the master volume node.
+    expect(mockCtx.createGain).toHaveBeenCalledTimes(3);
 
     globalThis.AudioContext = original;
   });
@@ -853,5 +858,50 @@ describe('playSweepPair', () => {
     expect(mockCtx.createOscillator).toHaveBeenCalledTimes(2);
 
     globalThis.AudioContext = original;
+  });
+});
+
+describe('master volume', () => {
+  /** A context that only supports gain nodes. */
+  function gainContext() {
+    return {
+      destination: {},
+      createGain: jest.fn(() => ({ connect: jest.fn(), gain: { value: 1 } })),
+    };
+  }
+
+  afterEach(() => {
+    setMasterVolume(1);
+  });
+
+  test('keeps one output node per context, connected to the destination', () => {
+    const ctx = gainContext();
+
+    const output = getAudioOutput(ctx);
+
+    expect(getAudioOutput(ctx)).toBe(output);
+    expect(output.connect).toHaveBeenCalledWith(ctx.destination);
+    expect(getAudioOutput(gainContext())).not.toBe(output);
+  });
+
+  test('applies the squared volume to existing and new output nodes', () => {
+    const ctx = gainContext();
+    const output = getAudioOutput(ctx);
+
+    setMasterVolume(0.5);
+
+    expect(output.gain.value).toBe(0.25);
+    expect(getAudioOutput(gainContext()).gain.value).toBe(0.25);
+  });
+
+  test('clamps out-of-range values and ignores non-numbers', () => {
+    const output = getAudioOutput(gainContext());
+
+    setMasterVolume(-1);
+    expect(output.gain.value).toBe(0);
+    setMasterVolume(Number.NaN);
+    expect(output.gain.value).toBe(0);
+    setMasterVolume(5);
+    expect(output.gain.value).toBe(1);
   });
 });

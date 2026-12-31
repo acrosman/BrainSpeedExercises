@@ -30,6 +30,8 @@ contextBridge.exposeInMainWorld('api', {
       'progress:load',
       'progress:reset',
       'log:send',
+      'settings:load',
+      'settings:save',
       'app:quit-ready',
     ];
     if (validChannels.includes(channel)) {

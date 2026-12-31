@@ -967,3 +967,26 @@ describe('interface.html live regions', () => {
     expect(document.querySelector('#cr-false-alarms').closest('[aria-live]')).not.toBeNull();
   });
 });
+
+describe('saved settings', () => {
+  test('init shows them and changes are saved', () => {
+    const container = buildContainer();
+    document.body.appendChild(container);
+    const saveSettings = jest.fn();
+
+    plugin.init(container, { settings: { cardSound: false, showHints: false }, saveSettings });
+
+    const sound = container.querySelector('#cr-card-sound-toggle');
+    const hints = container.querySelector('#cr-hint-toggle');
+    expect(sound.checked).toBe(false);
+    expect(hints.checked).toBe(false);
+    expect(container.querySelector('#cr-feedback').hidden).toBe(true);
+
+    sound.click();
+    hints.click();
+
+    expect(saveSettings).toHaveBeenCalledWith({ cardSound: true });
+    expect(saveSettings).toHaveBeenCalledWith({ showHints: true });
+    container.remove();
+  });
+});

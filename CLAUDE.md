@@ -6,7 +6,7 @@ plugin under `app/games/`.
 
 Instructions are split across `CLAUDE.md` files, each next to the code it covers:
 
-- [app/CLAUDE.md](app/CLAUDE.md): the renderer shell, styles, preload, and progress storage.
+- [app/CLAUDE.md](app/CLAUDE.md): the renderer shell, styles, preload, and progress and settings storage.
 - [app/components/CLAUDE.md](app/components/CLAUDE.md): every shared component and the
   tutorial framework.
 - [app/games/CLAUDE.md](app/games/CLAUDE.md): the plugin contract and conventions every game
@@ -80,9 +80,10 @@ app/preload.js           contextBridge: window.api.invoke / window.api.receive w
 app/index.html           Shell page and its CSP
 app/interface.js         Renderer: game selector, game loading, history view, quit handling
 app/style.css            Only @imports app/styles/*.css (edit the sub-files, not this one)
-app/styles/              variables, base, layout, game-card, history, game-shared
+app/styles/              variables, base, layout, game-card, history, game-shared, settings
 app/components/          Shared renderer services and UI (tests in app/components/tests/)
 app/progress/            progressManager.js: load/save/reset of the progress JSON (main process)
+app/settings/            settingsManager.js: load/save of the settings JSON (main process)
 app/games/               Game plugins plus registry.js (main-process manifest scanner)
 __mocks__/               electron.js and electron-log.js mocks for Jest
 scripts/build-icons.js   Icon generation (console output allowed here)
@@ -103,6 +104,8 @@ The renderer never touches Electron or Node APIs directly. Everything goes throu
 | `progress:load`    | invoke                  | Load a player's progress                        |
 | `progress:save`    | invoke                  | Save a player's progress                        |
 | `progress:reset`   | invoke                  | Clear a player's progress                       |
+| `settings:load`    | invoke                  | Load the saved settings (`{}` if none)          |
+| `settings:save`    | invoke                  | Save the whole settings object                  |
 | `log:send`         | invoke                  | Forward a renderer log line to `electron-log`   |
 | `app:quit-ready`   | invoke                  | Renderer finished saving; main may exit         |
 | `app:before-quit`  | receive (main → renderer) | Main asks the renderer to stop the active game  |
@@ -124,6 +127,13 @@ Progress file shape:
 
 Per-game records also hold `highestLevel`, `lowestDisplayTime`, `dailyTime`, and game-specific
 fields written through the Score Service.
+
+Settings are preferences, not progress, so they live in their own file, `settings.json`, which
+Clear History leaves alone:
+
+```json
+{ "app": { "masterVolume": 1 }, "games": { "<game-id>": { "<setting>": "value" } } }
+```
 
 ## Code standards
 
