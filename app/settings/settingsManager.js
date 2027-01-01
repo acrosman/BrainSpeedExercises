@@ -12,6 +12,7 @@ import fs from 'fs/promises';
 import path from 'path';
 import { app } from 'electron';
 import log from 'electron-log';
+import { migrateSettings } from '../games/renamedGames.js';
 
 /**
  * Absolute path of the settings file.
@@ -34,14 +35,15 @@ function isObject(value) {
 
 /**
  * Load the saved settings. A missing, unreadable, or corrupt file yields an empty object, so
- * the app starts with its defaults.
+ * the app starts with its defaults. Settings of renamed games are returned under their
+ * current IDs.
  *
  * @returns {Promise<object>}
  */
 export async function loadSettings() {
   try {
     const data = JSON.parse(await fs.readFile(settingsPath(), 'utf8'));
-    return isObject(data) ? data : {};
+    return isObject(data) ? migrateSettings(data) : {};
   } catch (err) {
     if (err.code !== 'ENOENT') {
       log.warn(`Could not read settings, using defaults: ${err.message}`);
