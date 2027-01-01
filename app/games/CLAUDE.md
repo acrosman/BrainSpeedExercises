@@ -13,7 +13,8 @@ the registry. Start new games by copying `_template/`.
    raw `interface.html`. The main process never imports game code: game modules run only in
    the renderer.
 3. `app/interface.js` injects the HTML into the game container, adds `<id>/style.css`, imports
-   `./games/<id>/<entryPoint>`, and calls **only `init(container)`**. Then it moves focus to the
+   `./games/<id>/<entryPoint>`, and calls **only `init(container, context)`**
+   (see "Settings" below). Then it moves focus to the
    first heading in the container, so the game title must be the first heading in
    `interface.html`. The game starts itself when the player presses its Start button.
 4. On `app:before-quit`, the shell calls `stop()` on the active plugin, so `stop()` can run
@@ -58,6 +59,20 @@ Paths to images at runtime are relative to `app/index.html`, for example
 Plugin API (default export of `index.js`): `{ name, init, start, stop, reset }`.
 `stop()` returns the result object. `reset()` returns to the welcome state without reloading the
 HTML.
+
+## Settings
+
+A game's own controls stay in the game, and their values are saved as settings. Declare each
+one with its default in `manifest.json`:
+
+```json
+"settings": { "cardSound": true }
+```
+
+`init(container, context)` receives `context.settings` (saved values over those defaults) and
+`context.saveSettings(patch)`. Apply the values in `init()` and save on change;
+`bindSettingCheckbox` does both for a checkbox. `context` is optional, so a game must work
+without it. Settings are not progress: never save them with `saveScore`.
 
 ## Common game conventions
 

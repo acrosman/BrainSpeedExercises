@@ -12,6 +12,11 @@ import { formatDuration, getTodayDateString } from './components/timerService.js
 import { clearHistory } from './components/scoreService.js';
 import { focusHeading } from './components/gameUtils.js';
 import { logger } from './components/logService.js';
+import { setMasterVolume } from './components/audioService.js';
+import {
+  createGameContext, flushSettings, getAppSettings, loadSettings,
+} from './components/settingsService.js';
+import { initSettingsPanel } from './components/settingsPanel.js';
 
 /**
  * Inject a game-specific stylesheet into the document <head>.
@@ -95,7 +100,7 @@ async function loadAndInitGame(gameId, gameContainer, announcer) {
   injectGameStylesheet(gameId);
   announcer.textContent = `${result.manifest.name} loaded. Get ready to play!`;
   const mod = await import(`./games/${gameId}/${result.manifest.entryPoint}`);
-  mod.default.init(gameContainer);
+  mod.default.init(gameContainer, createGameContext(result.manifest));
   // The card that had focus is gone, so move focus to the game's title (WCAG 2.4.3).
   focusHeading(gameContainer);
   return mod.default;
@@ -231,6 +236,7 @@ document.addEventListener('DOMContentLoaded', async () => {
           logger.error('Error saving progress on quit', err);
         }
       }
+      await flushSettings();
       try {
         await window.api.invoke('app:quit-ready');
       } catch (err) {
@@ -238,6 +244,19 @@ document.addEventListener('DOMContentLoaded', async () => {
       }
     });
   }
+
+  // Settings come first, so the volume applies and games get them as soon as they load.
+  const settingsLoaded = loadSettings();
+  const openSettings = initSettingsPanel();
+  // The application menu's Settings item. Registered before waiting, so none is missed.
+  if (window.api && typeof window.api.receive === 'function') {
+    window.api.receive('app:open-settings', async () => {
+      await settingsLoaded;
+      openSettings();
+    });
+  }
+  await settingsLoaded;
+  setMasterVolume(getAppSettings().masterVolume);
 
   // Load player progress (default player)
   let progress = {};

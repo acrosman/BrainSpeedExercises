@@ -196,13 +196,23 @@ function syncVoiceInputs() {
 }
 
 /**
- * Apply the voice setting saved with the player's progress, if it is valid.
+ * Apply the saved voice setting. Before the settings file existed, the voice was saved with
+ * the player's progress, so a voice found only there is moved into the settings.
  *
+ * @param {{ settings: object, saveSettings: Function }} [context] - Saved settings.
  * @returns {Promise<void>}
  */
-export async function loadSavedVoice() {
+export async function loadSavedVoice(context) {
+  const saved = context?.settings.voice;
+  if (saved) {
+    if (game.setVoiceSetting(saved)) syncVoiceInputs();
+    return;
+  }
   const record = await loadGameScore(game.GAME_ID);
-  if (record && game.setVoiceSetting(record.voice)) syncVoiceInputs();
+  if (record && game.setVoiceSetting(record.voice)) {
+    syncVoiceInputs();
+    void context?.saveSettings({ voice: record.voice });
+  }
 }
 
 /**
@@ -453,8 +463,9 @@ const name = 'Fine Tuning';
  * restores the saved voice setting. Does NOT start the game loop or timers.
  *
  * @param {HTMLElement|null} gameContainer - The element containing the game HTML.
+ * @param {{ settings: object, saveSettings: Function }} [context] - Saved settings.
  */
-function init(gameContainer) {
+function init(gameContainer, context) {
   _container = gameContainer;
   game.initGame();
   setPracticeControls(PRACTICE_CONTROLS);
@@ -512,11 +523,13 @@ function init(gameContainer) {
 
   _voiceInputs.forEach((input) => {
     input.addEventListener('change', () => {
-      if (input.checked) game.setVoiceSetting(input.value);
+      if (input.checked && game.setVoiceSetting(input.value)) {
+        void context?.saveSettings({ voice: input.value });
+      }
     });
   });
   syncVoiceInputs();
-  void loadSavedVoice();
+  void loadSavedVoice(context);
 
   // Remove any existing handler before registering to guarantee exactly one
   // keydown listener regardless of how many times init() is called.
@@ -569,7 +582,7 @@ function stop() {
       score: result.score,
       level: result.level,
       sessionDurationMs,
-    }, { voice: game.getVoiceSetting() });
+    });
   }
 
   return result;

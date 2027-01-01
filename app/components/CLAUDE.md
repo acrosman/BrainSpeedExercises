@@ -17,6 +17,9 @@ Rules for every component:
 | Module | Used by | Role |
 | --- | --- | --- |
 | `scoreService.js` | games, shell | Save and load results; clear history |
+| `settingsService.js` | shell | Saved app and game settings, with defaults |
+| `settingsPanel.js` | shell | The Settings dialog |
+| `settingControls.js` | games | Binds a game's checkbox to a saved setting |
 | `timerService.js` | games, shell | Session timer, `formatDuration`, today's date key |
 | `logService.js` | all renderer code | `logger.*`, forwarded to `electron-log` |
 | `audioService.js` | games | The shared `AudioContext` and every sound effect |
@@ -46,6 +49,22 @@ All progress reads and writes for the `'default'` player (`DEFAULT_PLAYER_ID`).
   `loadGameScore(gameId)` returns one game's record (`{}` if none). `clearHistory()` calls
   `progress:reset`.
 
+## `settingsService.js`, `settingsPanel.js`, `settingControls.js`
+
+`settingsService.js` keeps the settings in memory and saves every change through
+`settings:save`, one write at a time. `loadSettings()` runs once at startup, and
+`flushSettings()` resolves when the queued writes finish.
+
+- App settings: `getAppSettings()` and `saveAppSettings(patch)`. Add a setting by giving it a
+  default in `DEFAULT_APP_SETTINGS` and a control in the Settings dialog.
+- Game settings: `getGameSettings(gameId, defaults)` returns only the keys in `defaults` (the
+  manifest's `settings`), and uses the default when the saved value has a different type.
+  `createGameContext(manifest)` builds the `{ settings, saveSettings }` object that the shell
+  passes to `init()`. Games use that context and do not import the service.
+
+`initSettingsPanel()` wires the dialog in `index.html`. `bindSettingCheckbox(input, context,
+key)` in `settingControls.js` shows a saved value on a game's checkbox and saves changes.
+
 ## `timerService.js`
 
 One session timer shared by whichever game is running.
@@ -68,6 +87,9 @@ throws.
 `getAudioContext()` creates one `AudioContext` on first use and reuses it; it returns `null`
 where Web Audio is missing. Every sound resumes a suspended context and swallows audio errors.
 
+- `setMasterVolume(volume)` sets the volume (0–1) for every sound, including ones playing now.
+  Connect each new sound to `getAudioOutput(ctx)`, never to `ctx.destination`, or the volume
+  will not apply to it.
 - Feedback: `playSuccessSound()`, `playFailureSound()`, and `playFeedbackSound(isSuccess)`.
 - `playCardFlickSound()`: a short card snap.
 - `playShuffleSound()`: a deck riffle, generated as softened noise that flutters as the cards

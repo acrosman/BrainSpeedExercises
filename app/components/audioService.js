@@ -210,6 +210,56 @@ export function getAudioContext() {
   return _audioCtx;
 }
 
+// ── Master volume ─────────────────────────────────────────────────────────────
+
+/** Master volume from 0 (silent) to 1 (full). */
+let _masterVolume = 1;
+
+/** @type {GainNode|null} Gain node every sound passes through on its way out. */
+let _masterGain = null;
+
+/** @type {AudioContext|null} The context `_masterGain` belongs to. */
+let _masterContext = null;
+
+/**
+ * Gain for the current master volume. Squaring it makes the steps of a volume slider sound
+ * more even than a straight gain would.
+ *
+ * @returns {number}
+ */
+function masterGainValue() {
+  return _masterVolume * _masterVolume;
+}
+
+/**
+ * Set the master volume, including for sounds that are already playing.
+ *
+ * @param {number} volume - From 0 to 1; values outside that range are clamped. Anything that
+ *   is not a finite number is ignored.
+ */
+export function setMasterVolume(volume) {
+  if (!Number.isFinite(volume)) return;
+  _masterVolume = Math.min(1, Math.max(0, volume));
+  if (_masterGain) _masterGain.gain.value = masterGainValue();
+}
+
+/**
+ * Return the node every sound must connect to instead of `ctx.destination`, so the master
+ * volume applies to it. One node is kept per audio context.
+ *
+ * @param {AudioContext} ctx - The shared audio context.
+ * @returns {GainNode}
+ */
+export function getAudioOutput(ctx) {
+  if (_masterContext !== ctx) {
+    _masterGain = ctx.createGain();
+    _masterGain.gain.value = masterGainValue();
+    _masterGain.connect(ctx.destination);
+    _masterContext = ctx;
+  }
+  return _masterGain;
+}
+
 /**
  * Play a success sound — an ascending two-tone chime.
  *
@@ -230,7 +280,7 @@ export function playSuccessSound() {
     const toneA = ctx.createOscillator();
     const gainA = ctx.createGain();
     toneA.connect(gainA);
-    gainA.connect(ctx.destination);
+    gainA.connect(getAudioOutput(ctx));
     toneA.type = 'sine';
     toneA.frequency.setValueAtTime(SUCCESS_FREQ_A_HZ, now);
     gainA.gain.setValueAtTime(GAIN_NEAR_ZERO, now);
@@ -242,7 +292,7 @@ export function playSuccessSound() {
     const toneB = ctx.createOscillator();
     const gainB = ctx.createGain();
     toneB.connect(gainB);
-    gainB.connect(ctx.destination);
+    gainB.connect(getAudioOutput(ctx));
     toneB.type = 'triangle';
     toneB.frequency.setValueAtTime(SUCCESS_FREQ_B_HZ, now + TONE_B_DELAY_S);
     gainB.gain.setValueAtTime(GAIN_NEAR_ZERO, now + TONE_B_DELAY_S);
@@ -277,7 +327,7 @@ export function playFailureSound() {
     const toneA = ctx.createOscillator();
     const gainA = ctx.createGain();
     toneA.connect(gainA);
-    gainA.connect(ctx.destination);
+    gainA.connect(getAudioOutput(ctx));
     toneA.type = 'sine';
     toneA.frequency.setValueAtTime(FAILURE_FREQ_A_HZ, now);
     gainA.gain.setValueAtTime(GAIN_NEAR_ZERO, now);
@@ -289,7 +339,7 @@ export function playFailureSound() {
     const toneB = ctx.createOscillator();
     const gainB = ctx.createGain();
     toneB.connect(gainB);
-    gainB.connect(ctx.destination);
+    gainB.connect(getAudioOutput(ctx));
     toneB.type = 'sine';
     toneB.frequency.setValueAtTime(FAILURE_FREQ_B_HZ, now + TONE_B_DELAY_S);
     gainB.gain.setValueAtTime(GAIN_NEAR_ZERO, now + TONE_B_DELAY_S);
@@ -361,7 +411,7 @@ export function playCardFlickSound() {
     const swishGain = ctx.createGain();
     noiseSource.connect(noiseFilter);
     noiseFilter.connect(swishGain);
-    swishGain.connect(ctx.destination);
+    swishGain.connect(getAudioOutput(ctx));
 
     swishGain.gain.setValueAtTime(GAIN_NEAR_ZERO, now);
     swishGain.gain.exponentialRampToValueAtTime(CARD_SWISH_PEAK_GAIN, now + CARD_FLIP_ATTACK_S);
@@ -375,7 +425,7 @@ export function playCardFlickSound() {
     const snapOsc = ctx.createOscillator();
     const snapGain = ctx.createGain();
     snapOsc.connect(snapGain);
-    snapGain.connect(ctx.destination);
+    snapGain.connect(getAudioOutput(ctx));
     snapOsc.type = 'triangle';
     snapOsc.frequency.setValueAtTime(CARD_SNAP_START_FREQ_HZ, snapStartTime);
     snapOsc.frequency.exponentialRampToValueAtTime(
@@ -470,7 +520,7 @@ export function playShuffleSound() {
 
     source.connect(filter);
     filter.connect(gain);
-    gain.connect(ctx.destination);
+    gain.connect(getAudioOutput(ctx));
 
     source.start(now);
     source.stop(now + SHUFFLE_SOUND_DURATION_S);
@@ -501,7 +551,7 @@ function scheduleSweep(ctx, direction, startTime, durationS) {
   const osc = ctx.createOscillator();
   const gain = ctx.createGain();
   osc.connect(gain);
-  gain.connect(ctx.destination);
+  gain.connect(getAudioOutput(ctx));
   osc.type = 'sine';
 
   osc.frequency.setValueAtTime(fromFreq, startTime);

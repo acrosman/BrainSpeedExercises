@@ -18,7 +18,7 @@
  * @file Synthesized speech syllables.
  */
 
-import { getAudioContext } from './audioService.js';
+import { getAudioContext, getAudioOutput } from './audioService.js';
 
 // ── Syllable timing (ms) ──────────────────────────────────────────────────────
 
@@ -604,7 +604,7 @@ export function playSyllableSequence({ syllables, voices, gapsMs, transitionMs, 
     const now = ctx.currentTime;
     const master = ctx.createGain();
     master.gain.setValueAtTime(1, now);
-    master.connect(ctx.destination);
+    master.connect(getAudioOutput(ctx));
     const speech = ctx.createGain();
     speech.gain.setValueAtTime(SPEECH_LEVEL, now);
     speech.connect(master);

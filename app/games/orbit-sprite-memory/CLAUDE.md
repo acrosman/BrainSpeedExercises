@@ -56,7 +56,7 @@ sheet layout, update those constants and `TOTAL_SPRITES` together.
   default) hides the target row (`#osm-target-wrap`) to make play harder.
   `updateTargetVisibility()` applies it on `change` and in `playRound`. A practice round
   always shows the target, because the tutorial's coaching points to it, and hides the
-  checkbox. The setting is not saved; it resets to checked whenever the game loads.
+  checkbox. It is saved as the `showTargetImage` setting.
 - A session starts with focus on the board (`#osm-board`, `tabindex="-1"`).
   `clearChoiceButtons()` removes the buttons inside `keepFocusInside`, so a removed button
   passes focus to the board.

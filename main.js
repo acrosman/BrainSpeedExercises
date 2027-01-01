@@ -9,7 +9,7 @@
  *
  * @file Main process bootstrap and IPC wiring for BrainSpeedExercises.
  */
-import { app, BrowserWindow, ipcMain, session, screen } from 'electron';
+import { app, BrowserWindow, ipcMain, Menu, session, screen } from 'electron';
 import debug from 'electron-debug';
 import log from 'electron-log';
 import { readFile } from 'fs/promises';
@@ -21,6 +21,8 @@ import {
   listGameImages,
   resolveInside,
 } from './app/games/registry.js';
+import { loadSettings, saveSettings } from './app/settings/settingsManager.js';
+import { buildMenuTemplate } from './app/menu/appMenu.js';
 
 debug();
 
@@ -80,11 +82,33 @@ function createWindow() {
 }
 
 /**
- * App ready event handler. Initializes the main window.
+ * Open the Settings dialog in the main window. On macOS the app can run with no window, so
+ * this creates one first and waits for its page to load.
+ *
+ * @returns {void}
+ */
+function openSettings() {
+  if (!mainWindow) {
+    createWindow();
+    mainWindow.webContents.once('did-finish-load', openSettings);
+    return;
+  }
+  if (mainWindow.isMinimized()) mainWindow.restore();
+  mainWindow.focus();
+  mainWindow.webContents.send('app:open-settings');
+}
+
+/**
+ * App ready event handler. Sets the application menu and initializes the main window.
  * @event
  */
 app.on('ready', () => {
   log.info('BrainSpeedExercises starting up');
+  Menu.setApplicationMenu(Menu.buildFromTemplate(buildMenuTemplate({
+    isMac: process.platform === 'darwin',
+    appName: app.name,
+    onOpenSettings: openSettings,
+  })));
   createWindow();
 });
 
@@ -183,6 +207,10 @@ ipcMain.handle('progress:load', async (event, { playerId }) => loadProgress(play
 ipcMain.handle('progress:save', async (event, { playerId, data }) => saveProgress(playerId, data));
 
 ipcMain.handle('progress:reset', async (event, { playerId }) => resetProgress(playerId));
+
+ipcMain.handle('settings:load', async () => loadSettings());
+
+ipcMain.handle('settings:save', async (event, data) => saveSettings(data));
 
 /**
  * Renderer confirms that in-progress game state has been saved.

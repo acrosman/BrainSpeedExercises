@@ -16,6 +16,7 @@ import {
 } from '../../components/audioService.js';
 import { saveScore } from '../../components/scoreService.js';
 import { focusHeading, returnToMainMenu } from '../../components/gameUtils.js';
+import { bindSettingCheckbox } from '../../components/settingControls.js';
 import { renderTrendChart } from '../../components/trendChartService.js';
 import { getDeckBackImagePath, getJokerImagePath, getStandardCardSpriteStyle } from './cardSvg.js';
 import {
@@ -460,8 +461,9 @@ function showGameArea() {
  * Initialize plugin DOM references and event listeners.
  *
  * @param {HTMLElement|null} gameContainer
+ * @param {{ settings: object, saveSettings: Function }} [context] - Saved settings.
  */
-function init(gameContainer) {
+function init(gameContainer, context) {
   _container = gameContainer;
   setPracticeControls(PRACTICE_CONTROLS);
   if (!_container) return;
@@ -520,6 +522,8 @@ function init(gameContainer) {
   // run handleKeyDown twice for one press while the zone has focus.
   if (_reactionZoneBtn) _reactionZoneBtn.addEventListener('click', handleReaction);
   if (_hintToggleEl) _hintToggleEl.addEventListener('change', updateHintVisibility);
+  bindSettingCheckbox(_cardSoundToggleEl, context, 'cardSound');
+  bindSettingCheckbox(_hintToggleEl, context, 'showHints');
   updateHintVisibility();
 }
 

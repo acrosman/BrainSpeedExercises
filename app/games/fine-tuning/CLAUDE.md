@@ -61,13 +61,14 @@ uses one voice and both choices the other.
 The `ft-voice` radios in the game area, below the trend chart, set it, so the player can change
 it during a session or practice. A change applies from the next trial: the trial in progress,
 and its Replay, keep their voices. `init()` checks the radio for the current setting, then
-applies the saved `voice` from `loadGameScore` if it is valid.
+applies the saved `voice` setting. Its manifest default is `""`, meaning never chosen; in that
+case `loadSavedVoice` takes the `voice` that older versions saved with progress and moves it
+into the settings.
 
 ## Saved fields
 
-`score`, `level`, and `sessionDurationMs`, plus the extra field `voice`. The game saves only when
-`trialsCompleted > 0`. The voice is saved with the session because `saveScore` always counts a
-session, so a voice changed without playing a round is not remembered.
+`score`, `level`, and `sessionDurationMs`. The game saves only when `trialsCompleted > 0`. The
+voice is a setting, saved as soon as it is chosen.
 
 ## Screen and stimulus surfaces
 

@@ -15,6 +15,7 @@ import {
   keepFocusInside,
   returnToMainMenu,
 } from '../../components/gameUtils.js';
+import { bindSettingCheckbox } from '../../components/settingControls.js';
 import { renderTrendChart } from '../../components/trendChartService.js';
 import {
   finishPracticeRound,
@@ -546,8 +547,9 @@ const name = 'Orbit Sprite Memory';
  * Initializes the plugin and wires UI events.
  *
  * @param {HTMLElement|null} gameContainer - Injected game container.
+ * @param {{ settings: object, saveSettings: Function }} [context] - Saved settings.
  */
-function init(gameContainer) {
+function init(gameContainer, context) {
   _container = gameContainer;
   game.initGame();
   clearTimers();
@@ -594,6 +596,7 @@ function init(gameContainer) {
     });
   }
   if (_stopBtn) _stopBtn.addEventListener('click', () => stop());
+  bindSettingCheckbox(_targetToggleEl, context, 'showTargetImage');
   if (_targetToggleEl) _targetToggleEl.addEventListener('change', updateTargetVisibility);
   if (_playAgainBtn) {
     _playAgainBtn.addEventListener('click', () => {

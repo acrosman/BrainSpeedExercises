@@ -349,6 +349,46 @@ describe('fine-tuning plugin', () => {
       expect($('input[value="lower"]').checked).toBe(true);
     });
 
+    test('applies the voice from settings without reading progress', async () => {
+      await flushMicrotasks();
+      scoreMock.loadGameScore.mockClear();
+
+      await loadSavedVoice({ settings: { voice: 'higher' }, saveSettings: jest.fn() });
+
+      expect(mockVoice).toBe('higher');
+      expect($('input[value="higher"]').checked).toBe(true);
+      expect(scoreMock.loadGameScore).not.toHaveBeenCalled();
+    });
+
+    test('ignores an invalid voice in settings', async () => {
+      await loadSavedVoice({ settings: { voice: 'child' }, saveSettings: jest.fn() });
+
+      expect(mockVoice).toBe('lower');
+    });
+
+    test('moves a voice saved with progress into settings', async () => {
+      await flushMicrotasks();
+      scoreMock.loadGameScore.mockResolvedValueOnce({ voice: 'mixed' });
+      const saveSettings = jest.fn();
+
+      await loadSavedVoice({ settings: { voice: '' }, saveSettings });
+
+      expect(mockVoice).toBe('mixed');
+      expect(saveSettings).toHaveBeenCalledWith({ voice: 'mixed' });
+    });
+
+    test('saves a voice chosen with the radios', async () => {
+      const saveSettings = jest.fn();
+      document.body.innerHTML = '';
+      const container = buildContainer();
+      document.body.appendChild(container);
+      plugin.init(container, { settings: { voice: 'lower' }, saveSettings });
+
+      chooseVoice('higher');
+
+      expect(saveSettings).toHaveBeenCalledWith({ voice: 'higher' });
+    });
+
     test('ignores a missing record', async () => {
       await flushMicrotasks();
       gameMock.setVoiceSetting.mockClear();
@@ -498,7 +538,7 @@ describe('fine-tuning plugin', () => {
   // ── stop ──────────────────────────────────────────────────────────────────
 
   describe('stop', () => {
-    test('silences the trial and saves the result with the voice', async () => {
+    test('silences the trial and saves the result', async () => {
       mockVoice = 'mixed';
       await plugin.start();
       const stopAudio = lastStopHandle();
@@ -509,7 +549,6 @@ describe('fine-tuning plugin', () => {
       expect(scoreMock.saveScore).toHaveBeenCalledWith(
         'fine-tuning',
         { score: 4, level: 2, sessionDurationMs: 5000 },
-        { voice: 'mixed' },
       );
     });
 
