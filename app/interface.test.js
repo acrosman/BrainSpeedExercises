@@ -35,8 +35,10 @@ await jest.unstable_mockModule('./components/historyView.js', () => ({
 
 // Mock scoreService to isolate interface.js from IPC in clearHistory tests.
 const mockClearHistory = jest.fn().mockResolvedValue(undefined);
+const mockFlushScores = jest.fn().mockResolvedValue(undefined);
 await jest.unstable_mockModule('./components/scoreService.js', () => ({
   clearHistory: mockClearHistory,
+  flushScores: mockFlushScores,
 }));
 
 // Spy on document.addEventListener to capture the DOMContentLoaded callback before
@@ -822,6 +824,21 @@ describe('interface.js', () => {
         'app:before-quit',
         expect.any(Function),
       );
+    });
+
+    it('waits for score saves in progress before it invokes app:quit-ready', async () => {
+      const invoke = setupApi();
+      await domReadyCallback();
+      let finishSave;
+      mockFlushScores.mockReturnValueOnce(new Promise((resolve) => { finishSave = resolve; }));
+
+      const quitting = getQuitCallback()();
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      expect(invoke).not.toHaveBeenCalledWith('app:quit-ready');
+
+      finishSave();
+      await quitting;
+      expect(invoke).toHaveBeenCalledWith('app:quit-ready');
     });
 
     it('calls stop() on the active plugin and then invokes app:quit-ready', async () => {

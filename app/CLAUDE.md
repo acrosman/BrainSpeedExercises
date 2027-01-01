@@ -29,7 +29,7 @@ On `DOMContentLoaded` it:
 
 1. Creates a shared `sr-only` `aria-live` announcer used for shell-level messages.
 2. Registers the `app:before-quit` handler. It awaits `activePlugin.stop()`, then invokes
-   `app:quit-ready`, after `flushSettings()`.
+   `app:quit-ready`, after `flushScores()` and `flushSettings()`.
 3. Loads the settings, applies the master volume, and wires the Settings dialog to
    `app:open-settings`.
 4. Loads progress for the `'default'` player and the game manifests, and renders one

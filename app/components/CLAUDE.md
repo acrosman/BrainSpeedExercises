@@ -48,6 +48,8 @@ All progress reads and writes for the `'default'` player (`DEFAULT_PLAYER_ID`).
   depends on the saved one, or a plain object to overwrite.
 - It resolves to the new game record, or `null` on any failure. It never throws, so a failed
   save cannot interrupt play.
+- `flushScores()` resolves when the saves in progress finish. Games do not wait for
+  `saveScore()`, so the shell waits here before the app quits.
 - `loadProgress()` returns the whole progress object (an empty one on failure), and
   `loadGameScore(gameId)` returns one game's record (`{}` if none). `clearHistory()` calls
   `progress:reset`.
