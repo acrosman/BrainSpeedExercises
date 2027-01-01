@@ -151,8 +151,9 @@ Do not expose anything else on `window.api`.
 ## Settings persistence (`settings/settingsManager.js`)
 
 This runs in the main process only, behind the `settings:*` IPC handlers. It reads and writes
-`<userData>/settings.json` atomically. A missing or corrupt file loads as `{}`. Defaults and
-per-setting validation live in `components/settingsService.js`.
+`<userData>/settings.json` atomically. A missing or corrupt file loads as `{}`. Settings of
+renamed games load under their current IDs (`migrateSettings`). Defaults and per-setting
+validation live in `components/settingsService.js`.
 
 ## Progress persistence (`progress/progressManager.js`)
 
@@ -162,6 +163,8 @@ This runs in the main process only. It is reached through the `progress:*` IPC h
   any ID containing `..`, `/`, or `\`. Keep that check on every entry point.
 - `loadProgress` returns a default `{ playerId, lastUpdated, games: {} }` when the file does not
   exist, and **throws** on corrupt JSON. The shell treats a failed load as empty progress.
+- `loadProgress` also moves the records of renamed games to their current IDs
+  (`migrateProgress`; see "Renaming a game" in [games/CLAUDE.md](games/CLAUDE.md)).
 - `saveProgress` stamps `lastUpdated`, writes `<file>.tmp`, and renames it over the old file so
   a crash cannot leave a half-written file. Keep writes atomic.
 - `resetProgress` deletes the file and does not treat a missing file as an error.

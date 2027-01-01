@@ -60,6 +60,16 @@ Plugin API (default export of `index.js`): `{ name, init, start, stop, reset }`.
 `stop()` returns the result object. `reset()` returns to the welcome state without reloading the
 HTML.
 
+## Renaming a game
+
+To change only the name players see, edit the text. To change the ID, rename the directory too,
+and add `old ID → new ID` to `RENAMED_GAMES` in `renamedGames.js`. Progress, tutorial flags, and
+settings are stored by game ID, so without that entry players lose their history.
+
+`migrateProgress` and `migrateSettings` run each time a file is loaded, and the next save writes
+the new IDs. If a file holds both IDs, because the player went back to an older version for a
+while, the two records are merged. Never remove an entry, and never reuse an old ID.
+
 ## Settings
 
 A game's own controls stay in the game, and their values are saved as settings. Declare each

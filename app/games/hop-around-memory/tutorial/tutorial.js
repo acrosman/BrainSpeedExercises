@@ -1,12 +1,12 @@
 /**
- * tutorial.js — Orbit Sprite Memory tutorial: slide definitions, practice-round text,
+ * tutorial.js — Hop Around Memory tutorial: slide definitions, practice-round text,
  * launching the guided tutorial, and playing its practice rounds.
  *
  * index.js owns the round cycle. It hands this module a {@link PracticeRoundControls} object
  * from init(), launches the tutorial through {@link tutorial}, and calls the practice hooks
  * below from its playback and choice handlers. This module never imports index.js.
  *
- * @file Orbit Sprite Memory tutorial content and controller.
+ * @file Hop Around Memory tutorial content and controller.
  */
 
 import { loadTutorialSteps } from '../../../components/tutorialService.js';
@@ -15,16 +15,16 @@ import { createTutorialLauncher } from '../../../components/tutorialLauncher.js'
 import * as game from '../game.js';
 
 /** Folder holding the slide fragments, relative to `app/index.html`. */
-const STEP_PATH = './games/orbit-sprite-memory/tutorial/';
+const STEP_PATH = './games/hop-around-memory/tutorial/';
 
 /**
- * Ordered Orbit Sprite Memory tutorial steps.
+ * Ordered Hop Around Memory tutorial steps.
  * Each step's body is an HTML fragment in this folder.
  *
  * @type {import('../../../components/tutorialService.js').TutorialStepDefinition[]}
  */
 const TUTORIAL_STEP_DEFINITIONS = [
-  ['Welcome to Orbit Sprite Memory', 'tutorial-step-welcome.html'],
+  ['Welcome to Hop Around Memory', 'tutorial-step-welcome.html'],
   ['Find the Main Play Area', 'tutorial-screenshot-step.html'],
   ['What to Look For', 'tutorial-step-what-to-look-for.html'],
   ['How to Respond', 'tutorial-step-how-to-respond.html'],

@@ -69,6 +69,21 @@ describe('loadProgress', () => {
     expect(result).toEqual(data);
   });
 
+  test('returns a renamed game\'s history under its current ID', async () => {
+    const record = { highScore: 7, dailyTime: { '2026-10-01': 1000 } };
+    mockReadFile.mockResolvedValue(JSON.stringify({
+      playerId: 'player1',
+      games: { 'orbit-sprite-memory': record },
+      tutorials: { 'orbit-sprite-memory': true },
+    }));
+
+    await expect(loadProgress('player1')).resolves.toEqual({
+      playerId: 'player1',
+      games: { 'hop-around-memory': record },
+      tutorials: { 'hop-around-memory': true },
+    });
+  });
+
   test('rejects on corrupt JSON', async () => {
     mockReadFile.mockResolvedValue('not-valid-json{{{');
 

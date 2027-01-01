@@ -11,6 +11,7 @@ import fs from 'fs/promises';
 import path from 'path';
 import { app } from 'electron';
 import log from 'electron-log';
+import { migrateProgress } from '../games/renamedGames.js';
 
 function validatePlayerId(playerId) {
   if (typeof playerId !== 'string' || playerId.trim() === '') {
@@ -23,6 +24,7 @@ function validatePlayerId(playerId) {
 
 /**
  * Loads player progress from disk, or returns a default structure if not found.
+ * Records of renamed games are returned under their current IDs.
  * @param {string} playerId
  * @returns {Promise<Object>} Player progress data
  * @throws {Error} If playerId is invalid or file is corrupt
@@ -32,7 +34,7 @@ export async function loadProgress(playerId) {
   const filePath = path.join(app.getPath('userData'), `${playerId}.json`);
   try {
     const raw = await fs.readFile(filePath, 'utf8');
-    return JSON.parse(raw);
+    return migrateProgress(JSON.parse(raw));
   } catch (err) {
     if (err.code === 'ENOENT') {
       return {

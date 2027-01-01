@@ -29,8 +29,8 @@ Brain Speed Exercises ships with ten games, each targeting a different cognitive
 | **Field of View** | Split attention — identify the center kitten and the peripheral toys under rapid masked flashes. |
 | **Fine Tuning** | Speech-sound discrimination — hear a target syllable, then pick which of two quick sounds matched it, like "ba" versus "da", even in noise. |
 | **High Speed Memory** | Working memory — memorize the grid of cards, then find all 3 copies of the target card from memory. |
+| **Hop Around Memory** | Spatial memory — track where the target sprite appears around the circle, then pick its three positions. |
 | **Object Track** | Attention and visual memory — track multiple moving targets among identical distractors. |
-| **Orbit Sprite Memory** | Spatial memory — track where the target sprite appears around the circle, then pick its three positions. |
 | **Otter Stop** | Inhibitory control — react fast to each otter, but freeze when the no-go fish appears. |
 | **Sound Sweep** | Auditory processing — hear two rapid frequency sweeps and identify the sequence. |
 

@@ -152,7 +152,7 @@
    * experiment: changing them changes difficulty and makes saved thresholds incomparable
    * across versions. Never point these at theme tokens or retune them with the theme.
    */
-  --stim-white:             #ffffff;  /* Fast Piggie wheel, Orbit board, revealed HSM card   */
+  --stim-white:             #ffffff;  /* Fast Piggie wheel, Hop Around board, shown HSM card */
   --stim-cell-bg:           #e9ecef;  /* Field of View grid cells                            */
   --stim-cell-border:       #6c757d;  /* Field of View cells and board, Directional canvas   */
   --stim-cell-text:         #212529;  /* Field of View cell text                             */
@@ -160,7 +160,7 @@
   --stim-mask-border:       #212529;  /* Field of View mask frame                            */
   --stim-surface:           #f1f3f5;  /* Otter Stop stimulus panel                           */
   --stim-frame:             #c0c8d4;  /* Otter Stop stimulus frame                           */
-  --stim-osm-board-border:  #ccd8df;  /* Orbit Sprite Memory board edge                      */
+  --stim-ham-board-border:  #ccd8df;  /* Hop Around Memory board edge                        */
   --stim-arena-border:      #dee2e6;  /* Object Track arena frame                            */
   --stim-flash-correct:     #28a745;  /* Fast Piggie correct flash                           */
   --stim-flash-wrong:       #dc3545;  /* Fast Piggie wrong flash                             */

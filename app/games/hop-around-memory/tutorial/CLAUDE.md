@@ -1,15 +1,15 @@
-# Orbit Sprite Memory tutorial (`orbit-sprite-memory/tutorial/`)
+# Hop Around Memory tutorial (`hop-around-memory/tutorial/`)
 
 Five slides, then up to two practice rounds, built the standard way (see "Adding a tutorial to a
 game" in [../../../components/CLAUDE.md](../../../components/CLAUDE.md)). This file covers only
-what is specific to Orbit Sprite Memory.
+what is specific to Hop Around Memory.
 
 - `PRACTICE_TEXT` holds the coach and result text. Any text that describes a click also gives
   the Tab and Enter alternative. The player-facing word for a choice button is "spot". The
   guided text names the ringed spot by its accessible name ("Position 3"), because the marker
   is `aria-hidden`.
 - The screenshot slide highlights regions of `../images/tutorialScreenshot.png` with the
-  percentage-positioned `.osm-tutorial-highlight--*` boxes in `../style.css`: `--stats` (blue,
+  percentage-positioned `.ham-tutorial-highlight--*` boxes in `../style.css`: `--stats` (blue,
   `--callout-1`), `--target` (purple, `--callout-4`, the target label and sprite), `--board`
   (green, `--callout-2`), and `--trend` (orange, `--callout-3`, the End Game row and the trend
   chart together), each with the shared `.tutorial-callout` halo. The screenshot follows the

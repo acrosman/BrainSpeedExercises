@@ -85,7 +85,8 @@ app/components/          Shared renderer services and UI (tests in app/component
 app/progress/            progressManager.js: load/save/reset of the progress JSON (main process)
 app/menu/                appMenu.js: application menu template, with Settings (main process)
 app/settings/            settingsManager.js: load/save of the settings JSON (main process)
-app/games/               Game plugins plus registry.js (main-process manifest scanner)
+app/games/               Game plugins plus registry.js (main-process manifest scanner) and
+                         renamedGames.js (moves saved data to a renamed game's new ID)
 __mocks__/               electron.js and electron-log.js mocks for Jest
 scripts/build-icons.js   Icon generation (console output allowed here)
 scripts/sound-harness/   Dev-only Electron window that plays each audioService sound

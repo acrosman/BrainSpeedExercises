@@ -37,6 +37,14 @@ describe('settingsManager', () => {
     expect(JSON.parse(raw)).toEqual(data);
   });
 
+  test('returns a renamed game\'s settings under its current ID', async () => {
+    await saveSettings({ games: { 'orbit-sprite-memory': { showTargetImage: false } } });
+
+    await expect(loadSettings()).resolves.toEqual({
+      games: { 'hop-around-memory': { showTargetImage: false } },
+    });
+  });
+
   test('falls back to defaults and warns on a corrupt file', async () => {
     await writeFile(path.join(userData, 'settings.json'), '{ nope');
 
