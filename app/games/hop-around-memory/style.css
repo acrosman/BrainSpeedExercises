@@ -21,6 +21,11 @@
   padding: 1rem;
 }
 
+/* Typeface and size come from the shared title rule; only spacing is set here. */
+.hop-around-memory > h2 {
+  margin-bottom: 1rem;
+}
+
 /* ── Panel wrapper ────────────────────────────────────────────────────────── */
 /* .ham-panel is used alongside .game-welcome / .game-end-panel, which style   */
 /* it; it has no rules of its own.                                              */
