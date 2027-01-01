@@ -14,6 +14,7 @@ import * as game from './game.js';
 import { playSweepPair, playFeedbackSound } from '../../components/audioService.js';
 import { saveScore } from '../../components/scoreService.js';
 import { focusHeading, returnToMainMenu } from '../../components/gameUtils.js';
+import * as gameClock from '../../components/gameClock.js';
 import * as timerService from '../../components/timerService.js';
 import { renderTrendChart } from '../../components/trendChartService.js';
 import {
@@ -109,10 +110,16 @@ let _responseEnabled = false;
 
 // ── Async handle references ───────────────────────────────────────────────────
 
-/** setTimeout handle for the post-sweep wait before response phase. @type {number|null} */
+/**
+ * Game clock timer for the post-sweep wait before response phase.
+ * @type {import('../../components/gameClock.js').GameTimer|null}
+ */
 let _waitTimer = null;
 
-/** setTimeout handle for the inter-trial pause. @type {number|null} */
+/**
+ * Game clock timer for the inter-trial pause.
+ * @type {import('../../components/gameClock.js').GameTimer|null}
+ */
 let _nextTrialTimer = null;
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
@@ -200,16 +207,13 @@ export function updateTrendChart() {
  * End the trial in progress: cancel its timers, close responses, and forget the trial.
  */
 function stopTrial() {
-  if (_waitTimer !== null) {
-    clearTimeout(_waitTimer);
-    _waitTimer = null;
-  }
-  if (_nextTrialTimer !== null) {
-    clearTimeout(_nextTrialTimer);
-    _nextTrialTimer = null;
-  }
+  gameClock.clearTimer(_waitTimer);
+  _waitTimer = null;
+  gameClock.clearTimer(_nextTrialTimer);
+  _nextTrialTimer = null;
   setResponsesEnabled(false);
   _currentTrial = null;
+  gameClock.endStimulus();
 }
 
 /**
@@ -217,6 +221,7 @@ function stopTrial() {
  * are ready to respond.
  */
 function enterResponsePhase() {
+  gameClock.endStimulus();
   setResponsesEnabled(true);
   announce('Your turn');
   if (_uuBtn) {
@@ -250,7 +255,7 @@ function playTrial(trial, onSweepsEnd = () => {}) {
 
   const { sweepDurationMs, isiMs } = trial;
   const waitMs = sweepDurationMs + isiMs + sweepDurationMs + POST_SWEEP_BUFFER_MS;
-  _waitTimer = setTimeout(() => {
+  _waitTimer = gameClock.startTimeout(() => {
     _waitTimer = null;
     enterResponsePhase();
     onSweepsEnd();
@@ -264,7 +269,9 @@ function startTrial() {
   if (!game.isRunning()) return;
 
   updateStats();
-  playTrial({ sequence: game.pickSequence(), ...game.getCurrentLevelConfig() });
+  gameClock.runStimulus(() => {
+    playTrial({ sequence: game.pickSequence(), ...game.getCurrentLevelConfig() });
+  }, stopTrial);
 }
 
 /**
@@ -307,7 +314,7 @@ export function handleSequenceResponse(response) {
   showResponseFeedback(success);
 
   if (game.isRunning()) {
-    _nextTrialTimer = setTimeout(() => {
+    _nextTrialTimer = gameClock.startTimeout(() => {
       _nextTrialTimer = null;
       startTrial();
     }, INTER_TRIAL_DELAY_MS);

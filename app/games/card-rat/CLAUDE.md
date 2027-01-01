@@ -39,6 +39,11 @@ the status line to "Shuffling"; the last card stays on the table. After `SHUFFLE
 and plays `playShuffleSound()` unless Card sound is off. The next deal comes
 `SHUFFLE_DURATION_MS` later. Both steps run on `_dealTimer`, so End Game cancels them.
 
+## Pausing
+
+The deck order matters, so a pause does not replace the card on the table: it gets its full
+display time again. A pause during the shuffle replays the whole shuffle.
+
 ## Difficulty
 
 Display time per card is `round(1400 × 0.85^level)`, with a floor of 120 ms and a maximum level

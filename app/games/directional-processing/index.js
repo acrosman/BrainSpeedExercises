@@ -17,6 +17,7 @@ import {
 import { playFeedbackSound } from '../../components/audioService.js';
 import { focusHeading, returnToMainMenu } from '../../components/gameUtils.js';
 import { saveScore } from '../../components/scoreService.js';
+import * as gameClock from '../../components/gameClock.js';
 import * as timerService from '../../components/timerService.js';
 import { renderTrendChart } from '../../components/trendChartService.js';
 import {
@@ -118,10 +119,16 @@ let _stimulusRafId = null;
 /** rAF handle for the mask phase. @type {number|null} */
 let _maskRafId = null;
 
-/** setTimeout handle for the inter-trial pause. @type {number|null} */
+/**
+ * Game clock timer for the inter-trial pause.
+ * @type {import('../../components/gameClock.js').GameTimer|null}
+ */
 let _nextTrialTimer = null;
 
-/** setTimeout handle for clearing the flash feedback class. @type {number|null} */
+/**
+ * Game clock timer for clearing the flash feedback class.
+ * @type {import('../../components/gameClock.js').GameTimer|null}
+ */
 let _flashTimer = null;
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
@@ -253,11 +260,9 @@ function flashStageFeedback(isSuccess, onComplete = null) {
     isSuccess ? 'dp-stage--flash-correct' : 'dp-stage--flash-wrong',
   );
 
-  if (_flashTimer !== null) {
-    clearTimeout(_flashTimer);
-  }
+  gameClock.clearTimer(_flashTimer);
 
-  _flashTimer = setTimeout(() => {
+  _flashTimer = gameClock.startTimeout(() => {
     clearStageFlash();
     _flashTimer = null;
     if (onComplete) onComplete();
@@ -269,6 +274,7 @@ function flashStageFeedback(isSuccess, onComplete = null) {
  * so it cannot stay on the stage.
  */
 function clearAsyncHandles() {
+  gameClock.endStimulus();
   if (_stimulusRafId !== null) {
     cancelAnimationFrame(_stimulusRafId);
     _stimulusRafId = null;
@@ -277,12 +283,10 @@ function clearAsyncHandles() {
     cancelAnimationFrame(_maskRafId);
     _maskRafId = null;
   }
-  if (_nextTrialTimer !== null) {
-    clearTimeout(_nextTrialTimer);
-    _nextTrialTimer = null;
-  }
+  gameClock.clearTimer(_nextTrialTimer);
+  _nextTrialTimer = null;
   if (_flashTimer !== null) {
-    clearTimeout(_flashTimer);
+    gameClock.clearTimer(_flashTimer);
     _flashTimer = null;
     clearStageFlash();
   }
@@ -294,6 +298,7 @@ function clearAsyncHandles() {
  * interactive state of the buttons changes.
  */
 function enterResponsePhase() {
+  gameClock.endStimulus();
   _responseEnabled = true;
   setDirectionButtonsEnabled(true);
   // Move focus to the Up button so keyboard users are ready to respond.
@@ -377,9 +382,17 @@ function startTrial() {
   if (!game.isRunning()) return;
 
   clearDirectionHighlights();
-  _currentDirection = game.pickDirection();
-  updateStats();
-  runStimulusPhase(_currentDirection, game.getCurrentLevelConfig());
+  gameClock.runStimulus(() => {
+    _currentDirection = game.pickDirection();
+    updateStats();
+    runStimulusPhase(_currentDirection, game.getCurrentLevelConfig());
+  }, cancelStimulus);
+}
+
+/** Cut off the stimulus or mask in progress, leaving the plain mask on the stage. */
+function cancelStimulus() {
+  clearAsyncHandles();
+  if (_canvasEl) drawMask(_canvasEl, _colorFamily);
 }
 
 /**
@@ -428,7 +441,7 @@ export function handleDirectionResponse(direction) {
     _colorFamily = pickColorFamily();
     if (_canvasEl) drawMask(_canvasEl, _colorFamily);
     if (game.isRunning()) {
-      _nextTrialTimer = setTimeout(() => {
+      _nextTrialTimer = gameClock.startTimeout(() => {
         _nextTrialTimer = null;
         startTrial();
       }, POST_FLASH_PAUSE_MS);
@@ -526,6 +539,7 @@ const PRACTICE_CONTROLS = Object.freeze({
     _colorFamily = pickColorFamily();
     runStimulusPhase(trial.direction, trial, onStimulusEnd);
   },
+  cancelTrial: cancelStimulus,
   stopTrial() {
     clearAsyncHandles();
     _responseEnabled = false;

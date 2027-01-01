@@ -18,6 +18,7 @@
  */
 
 import { logger } from './logService.js';
+import { isolateModal } from './modalIsolation.js';
 import {
   askCoachQuestion,
   createTutorialCoach,
@@ -264,44 +265,6 @@ export function renderTutorialStep(overlay, steps, stepIndex, finishLabel = 'Got
 }
 
 /**
- * Make everything outside `dialog` inert and hidden from assistive technology, so Tab and
- * screen readers stay inside it. The overlay sits inside the game container, not directly
- * under `<body>` like the History modal, so this marks the siblings of the dialog and of each
- * of its ancestors up to `<body>`.
- *
- * Elements that are already inert are left alone, and each element's previous `aria-hidden`
- * is put back, so the release undoes only what this call changed.
- *
- * @param {HTMLElement} dialog - The open dialog, already in the document.
- * @returns {() => void} Restores the background.
- */
-function _isolateDialog(dialog) {
-  /** @type {{ el: Element, ariaHidden: string|null }[]} */
-  const changed = [];
-  let node = dialog;
-  while (node !== document.body && node.parentElement) {
-    for (const sibling of node.parentElement.children) {
-      if (sibling === node || sibling.hasAttribute('inert')) continue;
-      changed.push({ el: sibling, ariaHidden: sibling.getAttribute('aria-hidden') });
-      sibling.setAttribute('inert', '');
-      sibling.setAttribute('aria-hidden', 'true');
-    }
-    node = node.parentElement;
-  }
-
-  return () => {
-    changed.forEach(({ el, ariaHidden }) => {
-      el.removeAttribute('inert');
-      if (ariaHidden === null) {
-        el.removeAttribute('aria-hidden');
-      } else {
-        el.setAttribute('aria-hidden', ariaHidden);
-      }
-    });
-  };
-}
-
-/**
  * Append a slide overlay to `container`, focus it, and wire its navigation. While it is open
  * the rest of the page is inert. The caller decides what finishing and skipping mean, and
  * closes the overlay with the returned `close`.
@@ -324,7 +287,7 @@ function _openSlideOverlay(steps, container, { onFinish, onSkip, finishLabel }) 
 
   renderTutorialStep(overlay, steps, currentStep, finishLabel);
   container.appendChild(overlay);
-  const releaseBackground = _isolateDialog(overlay);
+  const releaseBackground = isolateModal(overlay);
 
   /** Remove the overlay, restore the page, and refocus the opener if focus was inside. */
   function close() {

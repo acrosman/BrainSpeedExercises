@@ -10,6 +10,7 @@
  */
 
 import { loadTutorialSteps } from '../../../components/tutorialService.js';
+import * as gameClock from '../../../components/gameClock.js';
 import { createTutorialLauncher } from '../../../components/tutorialLauncher.js';
 import * as game from '../game.js';
 import { cellPosition, labelForIcon } from '../render.js';
@@ -104,6 +105,7 @@ export function getTutorialSteps() {
  * @property {() => void} showGameArea - Show the game area in place of the other panels.
  * @property {(layout: object, soaMs: number) => void} playTrial - Show `layout` for `soaMs`,
  *   then the mask, then open the response phase.
+ * @property {() => void} cancelTrial - Cut off a trial that has not reached its response phase.
  * @property {() => void} stopTrial - Cancel the trial's frames and timers and close responses.
  * @property {() => boolean} isKittenChosen - Whether a kitten is selected in this response phase.
  * @property {(id: string) => HTMLElement} getKittenButton - The button for a center kitten ID.
@@ -255,13 +257,18 @@ function playPracticeTrial(context) {
   if (context.attempt === 1 || !_lastPracticeTrial) {
     _lastPracticeTrial = game.createPracticeTrial();
   }
-  const { layout, soaMs } = _lastPracticeTrial;
 
   return new Promise((resolve) => {
-    _practice = {
-      context, layout, resolve, guideTarget: null,
-    };
     context.setInstructions(PRACTICE_TEXT.watch);
-    _controls.playTrial(layout, soaMs);
+    gameClock.runStimulus(() => {
+      const { layout, soaMs } = _lastPracticeTrial;
+      _practice = {
+        context, layout, resolve, guideTarget: null,
+      };
+      _controls.playTrial(layout, soaMs);
+    }, () => {
+      _controls.cancelTrial();
+      _lastPracticeTrial = game.createPracticeTrial();
+    });
   });
 }

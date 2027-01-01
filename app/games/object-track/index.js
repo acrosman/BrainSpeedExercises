@@ -9,6 +9,7 @@
 
 import * as game from './game.js';
 import { saveScore } from '../../components/scoreService.js';
+import * as gameClock from '../../components/gameClock.js';
 import * as timerService from '../../components/timerService.js';
 import { playSuccessSound, playFailureSound } from '../../components/audioService.js';
 import {
@@ -124,13 +125,13 @@ let _rafHandle = null;
 /** @type {ReturnType<typeof setInterval>|null} Blink interval handle. */
 let _blinkInterval = null;
 
-/** @type {ReturnType<typeof setTimeout>|null} Feedback phase timer handle. */
+/** @type {import('../../components/gameClock.js').GameTimer|null} Feedback phase timer handle. */
 let _feedbackTimer = null;
 
-/** @type {ReturnType<typeof setTimeout>|null} Tracking phase timer handle. */
+/** @type {import('../../components/gameClock.js').GameTimer|null} Tracking phase timer handle. */
 let _trackingTimer = null;
 
-/** @type {ReturnType<typeof setTimeout>|null} Marking phase timer handle. */
+/** @type {import('../../components/gameClock.js').GameTimer|null} Marking phase timer handle. */
 let _markingTimer = null;
 
 /** @type {number|null} Timestamp of the previous animation frame. */
@@ -150,9 +151,13 @@ let _numTargets = 0;
  * @returns {void}
  */
 export function clearAllTimers() {
-  if (_markingTimer !== null) { clearTimeout(_markingTimer); _markingTimer = null; }
-  if (_trackingTimer !== null) { clearTimeout(_trackingTimer); _trackingTimer = null; }
-  if (_feedbackTimer !== null) { clearTimeout(_feedbackTimer); _feedbackTimer = null; }
+  gameClock.endStimulus();
+  gameClock.clearTimer(_markingTimer);
+  _markingTimer = null;
+  gameClock.clearTimer(_trackingTimer);
+  _trackingTimer = null;
+  gameClock.clearTimer(_feedbackTimer);
+  _feedbackTimer = null;
   if (_blinkInterval !== null) { clearInterval(_blinkInterval); _blinkInterval = null; }
   if (_rafHandle !== null) { cancelAnimationFrame(_rafHandle); _rafHandle = null; }
 }
@@ -362,7 +367,7 @@ export function startTrackingAnimation(durationMs) {
   };
 
   _rafHandle = requestAnimationFrame(tick);
-  _trackingTimer = setTimeout(() => {
+  _trackingTimer = gameClock.startTimeout(() => {
     stopTrackingAnimation();
     enterResponsePhase();
   }, durationMs);
@@ -375,7 +380,8 @@ export function startTrackingAnimation(durationMs) {
  */
 export function stopTrackingAnimation() {
   if (_rafHandle !== null) { cancelAnimationFrame(_rafHandle); _rafHandle = null; }
-  if (_trackingTimer !== null) { clearTimeout(_trackingTimer); _trackingTimer = null; }
+  gameClock.clearTimer(_trackingTimer);
+  _trackingTimer = null;
 }
 
 // ── Response phase ────────────────────────────────────────────────────────────
@@ -386,6 +392,7 @@ export function stopTrackingAnimation() {
  * @returns {void}
  */
 export function enterResponsePhase() {
+  gameClock.endStimulus();
   _selectedIds = new Set();
   _numTargets = _roundCircles.filter((c) => c.isTarget).length;
   if (_arenaEl) {
@@ -474,7 +481,7 @@ export async function submitResponse() {
     playFailureSound();
   }
 
-  _feedbackTimer = setTimeout(() => {
+  _feedbackTimer = gameClock.startTimeout(() => {
     _feedbackTimer = null;
     beginRound();
   }, FEEDBACK_DURATION_MS);
@@ -519,7 +526,7 @@ export function playRound(roundCircles, trackingDurationMs) {
   keepFocusInside(_arenaEl, () => renderCircles(_roundCircles));
   if (_phaseLabel) _phaseLabel.textContent = 'Watch for targets!';
   highlightTargets();
-  _markingTimer = setTimeout(() => endMarkingPhase(), MARKING_DURATION_MS);
+  _markingTimer = gameClock.startTimeout(() => endMarkingPhase(), MARKING_DURATION_MS);
 }
 
 /**
@@ -530,10 +537,12 @@ export function playRound(roundCircles, trackingDurationMs) {
 export function beginRound() {
   const level = game.getLevel();
   const bounds = getArenaBounds();
-  playRound(
-    game.createRoundCircles(level, bounds.width, bounds.height),
-    game.getLevelConfig(level).trackingDurationMs,
-  );
+  gameClock.runStimulus(() => {
+    playRound(
+      game.createRoundCircles(level, bounds.width, bounds.height),
+      game.getLevelConfig(level).trackingDurationMs,
+    );
+  }, cancelRound);
   updateStats();
 }
 
@@ -561,6 +570,16 @@ export function stopRound() {
     _arenaEl.removeEventListener('click', handleCircleClick);
     _arenaEl.classList.remove('mot-arena--response');
   }
+}
+
+/**
+ * Cut off a round before the circles stop: leave them where they are, with no targets shown.
+ *
+ * @returns {void}
+ */
+function cancelRound() {
+  stopRound();
+  unhighlightTargets();
 }
 
 // ── Plugin lifecycle ──────────────────────────────────────────────────────────
@@ -659,6 +678,7 @@ const PRACTICE_CONTROLS = Object.freeze({
   showGameArea,
   getArenaBounds,
   playRound,
+  cancelRound,
   stopRound,
   getCircle: getCircleEl,
   announce,

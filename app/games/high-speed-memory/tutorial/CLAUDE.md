@@ -16,10 +16,11 @@ what is specific to High Speed Memory.
 
 ## Practice controls and hooks
 
-`PRACTICE_CONTROLS` (`PracticeRoundControls`) lets the tutorial show the game area, play a grid
-with the real reveal and flip code (`playRound`), stop it (`stopRound`), find card buttons, and
-write to the feedback region. `index.js` marks found cards `matched` in the grid the tutorial
-handed it, which is how the tutorial knows which card to ring next.
+`PRACTICE_CONTROLS` (`PracticeRoundControls`) lets the tutorial show the game area, play a grid with
+the real reveal and flip code (`playRound`), stop it (`stopRound`), cut it off for a pause
+(`cancelRound`), find card buttons, and write to the feedback region. `index.js` marks found cards
+`matched` in the grid the tutorial handed it, which is how the tutorial knows which card to ring
+next.
 
 `index.js` calls into the tutorial at three points, each only while `isPracticing()`:
 

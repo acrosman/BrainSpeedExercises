@@ -21,6 +21,7 @@ import {
   formatDuration,
   getTodayDateString,
 } from '../timerService.js';
+import * as gameClock from '../gameClock.js';
 
 beforeEach(() => {
   jest.useFakeTimers();
@@ -243,5 +244,24 @@ describe('resetTimer()', () => {
     jest.advanceTimersByTime(5000);
     resetTimer();
     expect(getElapsedMs()).toBe(0);
+  });
+});
+
+// ── Pausing ───────────────────────────────────────────────────────────────────
+
+describe('while the game is paused', () => {
+  it('stops ticking and does not count the time', () => {
+    const onTick = jest.fn();
+    startTimer(onTick);
+    jest.advanceTimersByTime(2000);
+    gameClock.pause();
+    jest.advanceTimersByTime(60000);
+    expect(onTick).toHaveBeenCalledTimes(2);
+    expect(getElapsedMs()).toBe(2000);
+
+    gameClock.resume();
+    jest.advanceTimersByTime(1000);
+    expect(onTick).toHaveBeenLastCalledWith(3000);
+    expect(stopTimer()).toBe(3000);
   });
 });

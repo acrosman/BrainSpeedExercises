@@ -73,8 +73,9 @@ siblings at every level inert instead (see "Slides" in
 The Settings dialog reuses the `.history-panel*` modal classes. It has no button on
 the page: it opens from the application menu (see "Application menu"), so it returns focus to
 whatever had it, or to the screen's heading if that control is gone. Because it can open during
-a game, it also stops `keydown` from reaching the games' `document` listeners. It does not pause
-the game.
+a game, it also stops `keydown` from reaching the games' `document` listeners, and it pauses the
+game (see `gamePause.js` in [components/CLAUDE.md](components/CLAUDE.md)). Closing it during play
+shows the `#resume-countdown` modal before the game continues.
 
 ## Styles (`style.css`, `styles/`)
 

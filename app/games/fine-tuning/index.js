@@ -18,6 +18,7 @@ import {
 import { playFeedbackSound } from '../../components/audioService.js';
 import { loadGameScore, saveScore } from '../../components/scoreService.js';
 import { focusHeading, returnToMainMenu } from '../../components/gameUtils.js';
+import * as gameClock from '../../components/gameClock.js';
 import * as timerService from '../../components/timerService.js';
 import { renderTrendChart } from '../../components/trendChartService.js';
 import {
@@ -108,10 +109,16 @@ let _stopAudio = null;
 
 // ── Async handle references ───────────────────────────────────────────────────
 
-/** setTimeout handle for the wait until the audio ends. @type {number|null} */
+/**
+ * Game clock timer for the wait until the audio ends.
+ * @type {import('../../components/gameClock.js').GameTimer|null}
+ */
 let _waitTimer = null;
 
-/** setTimeout handle for the inter-trial pause. @type {number|null} */
+/**
+ * Game clock timer for the inter-trial pause.
+ * @type {import('../../components/gameClock.js').GameTimer|null}
+ */
 let _nextTrialTimer = null;
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
@@ -230,22 +237,20 @@ function stopAudio() {
  */
 function stopTrial() {
   stopAudio();
-  if (_waitTimer !== null) {
-    clearTimeout(_waitTimer);
-    _waitTimer = null;
-  }
-  if (_nextTrialTimer !== null) {
-    clearTimeout(_nextTrialTimer);
-    _nextTrialTimer = null;
-  }
+  gameClock.clearTimer(_waitTimer);
+  _waitTimer = null;
+  gameClock.clearTimer(_nextTrialTimer);
+  _nextTrialTimer = null;
   setResponsesEnabled(false);
   _currentTrial = null;
+  gameClock.endStimulus();
 }
 
 /**
  * Enable the answer buttons and focus the first one so keyboard users are ready to respond.
  */
 function enterResponsePhase() {
+  gameClock.endStimulus();
   setResponsesEnabled(true);
   announce('Your turn');
   if (_firstBtn) {
@@ -296,7 +301,7 @@ function playTrial(trial, onPlaybackEnd = () => {}) {
   playSounds(trial);
 
   const waitMs = getSyllableSequenceDurationMs(getSequence(trial)) + POST_SEQUENCE_BUFFER_MS;
-  _waitTimer = setTimeout(() => {
+  _waitTimer = gameClock.startTimeout(() => {
     _waitTimer = null;
     enterResponsePhase();
     onPlaybackEnd();
@@ -310,7 +315,7 @@ function startTrial() {
   if (!game.isRunning()) return;
 
   updateStats();
-  playTrial(game.pickTrial());
+  gameClock.runStimulus(() => playTrial(game.pickTrial()), stopTrial);
 }
 
 /**
@@ -352,7 +357,7 @@ export function handleResponse(response) {
   showResponseFeedback(success);
 
   if (game.isRunning()) {
-    _nextTrialTimer = setTimeout(() => {
+    _nextTrialTimer = gameClock.startTimeout(() => {
       _nextTrialTimer = null;
       startTrial();
     }, INTER_TRIAL_DELAY_MS);

@@ -11,6 +11,7 @@
  */
 
 import { loadTutorialSteps } from '../../../components/tutorialService.js';
+import * as gameClock from '../../../components/gameClock.js';
 import { createTutorialLauncher } from '../../../components/tutorialLauncher.js';
 import * as game from '../game.js';
 
@@ -76,6 +77,7 @@ export function getTutorialSteps() {
  * @property {() => void} showGameArea - Show the game area in place of the other panels.
  * @property {(round: object, onImagesHidden: () => void) => void} playRound - Flash `round`'s
  *   piggies, hide them, open answers, then call `onImagesHidden`.
+ * @property {() => void} cancelRound - Cut off a round whose piggies have not vanished yet.
  * @property {() => void} stopRound - Cancel the round's timers and close answers.
  * @property {() => number} getCorrectWedge - The wedge the orange piggie was in.
  * @property {() => void} redrawBoard - Redraw the empty wheel, shading the practice hint wedge.
@@ -194,6 +196,8 @@ function playPracticeRound(context) {
   return new Promise((resolve) => {
     _practice = { context, resolve, hintWedge: -1 };
     context.setInstructions(PRACTICE_TEXT.watch);
-    _controls.playRound(game.generatePracticeRound(), () => promptPracticeResponse(context));
+    gameClock.runStimulus(() => {
+      _controls.playRound(game.generatePracticeRound(), () => promptPracticeResponse(context));
+    }, _controls.cancelRound);
   });
 }

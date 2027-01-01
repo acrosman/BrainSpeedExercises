@@ -22,7 +22,8 @@ what is specific to Object Track.
 
 `PRACTICE_CONTROLS` (`PracticeRoundControls`) lets the tutorial show the game area, measure the
 arena (`getArenaBounds`), play circles through the real marking → tracking → response phases
-(`playRound`), stop them (`stopRound`), find circle buttons, and write to the feedback region.
+(`playRound`), stop them (`stopRound`), cut them off for a pause (`cancelRound`), find circle
+buttons, and write to the feedback region.
 
 `index.js` calls into the tutorial at three points, each only while `isPracticing()`:
 

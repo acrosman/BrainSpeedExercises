@@ -5,13 +5,17 @@
  * Supports an optional per-tick callback to drive a live timer display in the game UI.
  * Also exposes formatting and date helpers used across the application.
  *
+ * It runs on the game clock, so time spent paused is not counted.
+ *
  * @file Centralized timer service for game session tracking.
  */
 
-/** @type {number|null} Timestamp (ms since epoch) when the current session started. */
+import * as gameClock from './gameClock.js';
+
+/** @type {number|null} `gameClock.now()` when the current session started. */
 let _startTime = null;
 
-/** @type {ReturnType<typeof setInterval>|null} Handle for the live-display tick interval. */
+/** @type {import('./gameClock.js').GameTimer|null} Handle for the live-display tick interval. */
 let _intervalId = null;
 
 /**
@@ -55,16 +59,16 @@ export function formatDuration(ms) {
 export function startTimer(onTick = null, tickIntervalMs = 1000) {
   // Clear any existing tick interval.
   if (_intervalId !== null) {
-    clearInterval(_intervalId);
+    gameClock.clearTimer(_intervalId);
     _intervalId = null;
   }
 
-  _startTime = Date.now();
+  _startTime = gameClock.now();
 
   if (typeof onTick === 'function') {
-    _intervalId = setInterval(() => {
+    _intervalId = gameClock.startInterval(() => {
       if (_startTime !== null) {
-        onTick(Date.now() - _startTime);
+        onTick(gameClock.now() - _startTime);
       }
     }, tickIntervalMs);
   }
@@ -80,12 +84,12 @@ export function startTimer(onTick = null, tickIntervalMs = 1000) {
  */
 export function stopTimer() {
   if (_intervalId !== null) {
-    clearInterval(_intervalId);
+    gameClock.clearTimer(_intervalId);
     _intervalId = null;
   }
 
   if (_startTime === null) return 0;
-  const elapsed = Date.now() - _startTime;
+  const elapsed = gameClock.now() - _startTime;
   _startTime = null;
   return elapsed;
 }
@@ -98,7 +102,7 @@ export function stopTimer() {
  */
 export function resetTimer() {
   if (_intervalId !== null) {
-    clearInterval(_intervalId);
+    gameClock.clearTimer(_intervalId);
     _intervalId = null;
   }
   _startTime = null;
@@ -113,7 +117,7 @@ export function resetTimer() {
  */
 export function getElapsedMs() {
   if (_startTime === null) return 0;
-  return Date.now() - _startTime;
+  return gameClock.now() - _startTime;
 }
 
 /**
