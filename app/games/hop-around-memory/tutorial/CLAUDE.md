@@ -1,8 +1,8 @@
-# Orbit Sprite Memory tutorial (`orbit-sprite-memory/tutorial/`)
+# Hop Around Memory tutorial (`hop-around-memory/tutorial/`)
 
 Five slides, then up to two practice rounds, built the standard way (see "Adding a tutorial to a
 game" in [../../../components/CLAUDE.md](../../../components/CLAUDE.md)). This file covers only
-what is specific to Orbit Sprite Memory.
+what is specific to Hop Around Memory.
 
 - `PRACTICE_TEXT` holds the coach and result text. Any text that describes a click also gives
   the Tab and Enter alternative. The player-facing word for a choice button is "spot". The

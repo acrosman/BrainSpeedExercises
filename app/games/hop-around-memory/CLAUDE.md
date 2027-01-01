@@ -1,10 +1,12 @@
-# Orbit Sprite Memory (`orbit-sprite-memory`)
+# Hop Around Memory (`hop-around-memory`)
 
 A task that trains memory for spatial sequences. Sprites flash one at a time at positions around
 a circle. One target sprite appears exactly 3 times, and distractor sprites appear once or twice
 each. The player then selects the 3 positions where the target appeared.
 
-CSS classes and element IDs use the `osm-` prefix. The root class is `.orbit-memory`.
+CSS classes and element IDs use the `osm-` prefix, from the game's original name, Orbit Sprite
+Memory. The root class is `.hop-around-memory`. Data saved under the original ID is carried over
+by `renamedGames.js` (see "Renaming a game" in [../CLAUDE.md](../CLAUDE.md)).
 
 ## Screen and stimulus surfaces
 

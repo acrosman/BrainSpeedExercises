@@ -1,10 +1,10 @@
 /**
- * tutorial.test.js — Tests for the Orbit Sprite Memory tutorial content and controller.
+ * tutorial.test.js — Tests for the Hop Around Memory tutorial content and controller.
  *
  * The controller is tested here against fake round controls. index.test.js covers it wired
  * to the real game.
  *
- * @file Tests for app/games/orbit-sprite-memory/tutorial/tutorial.js
+ * @file Tests for app/games/hop-around-memory/tutorial/tutorial.js
  */
 
 import {
@@ -30,11 +30,11 @@ const tutorialServiceMock = await import('../../../components/tutorialService.js
 /** Absolute path of `app/`, which step and image paths are relative to. */
 const APP_DIR = fileURLToPath(new URL('../../../', import.meta.url));
 
-describe('orbit-sprite-memory tutorial steps', () => {
+describe('hop-around-memory tutorial steps', () => {
   test('lists the steps in order', async () => {
     const steps = await getTutorialSteps();
     expect(steps.map((step) => step.title)).toEqual([
-      'Welcome to Orbit Sprite Memory',
+      'Welcome to Hop Around Memory',
       'Find the Main Play Area',
       'What to Look For',
       'How to Respond',
@@ -45,7 +45,7 @@ describe('orbit-sprite-memory tutorial steps', () => {
   test('every step points at an HTML fragment in this game\'s tutorial folder', async () => {
     const steps = await getTutorialSteps();
     steps.forEach(({ content: contentPath }) => {
-      expect(contentPath).toMatch(/^\.\/games\/orbit-sprite-memory\/tutorial\/[\w-]+\.html$/);
+      expect(contentPath).toMatch(/^\.\/games\/hop-around-memory\/tutorial\/[\w-]+\.html$/);
       expect(fs.existsSync(path.join(APP_DIR, contentPath))).toBe(true);
     });
   });
@@ -57,8 +57,8 @@ describe('orbit-sprite-memory tutorial steps', () => {
       return [...markup.matchAll(/<img[^>]*\ssrc="([^"]+)"/g)].map((match) => match[1]);
     });
     expect(imageSrcs).toEqual([
-      './games/orbit-sprite-memory/images/tutorialScreenshot.png',
-      './games/orbit-sprite-memory/images/sprites.png',
+      './games/hop-around-memory/images/tutorialScreenshot.png',
+      './games/hop-around-memory/images/sprites.png',
     ]);
     imageSrcs.forEach((src) => {
       expect(fs.existsSync(path.join(APP_DIR, src))).toBe(true);
@@ -66,7 +66,7 @@ describe('orbit-sprite-memory tutorial steps', () => {
   });
 });
 
-describe('orbit-sprite-memory practice text', () => {
+describe('hop-around-memory practice text', () => {
   test('covers each stage and is frozen', () => {
     expect(Object.keys(PRACTICE_TEXT)).toEqual(['watch', 'guided', 'answer', 'result']);
     expect(Object.isFrozen(PRACTICE_TEXT)).toBe(true);
@@ -149,7 +149,7 @@ function buildContext(controller, { guided = true } = {}) {
   };
 }
 
-describe('orbit-sprite-memory tutorial controller', () => {
+describe('hop-around-memory tutorial controller', () => {
   let controls;
   let controller;
   let playPracticeRound;
@@ -194,7 +194,7 @@ describe('orbit-sprite-memory tutorial controller', () => {
 
   test('launches with the game ID and its own practice round', () => {
     expect(tutorialServiceMock.runGuidedTutorial).toHaveBeenCalledWith(expect.objectContaining({
-      gameId: 'orbit-sprite-memory',
+      gameId: 'hop-around-memory',
       playPracticeRound: expect.any(Function),
     }));
     expect(tutorial.isActive()).toBe(true);

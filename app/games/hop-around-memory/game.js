@@ -1,10 +1,10 @@
 /**
- * game.js — Pure game logic for Orbit Sprite Memory.
+ * game.js — Pure game logic for Hop Around Memory.
  *
  * Generates rounds where one target sprite appears exactly three times,
  * distractors appear up to two times each, and level progression is streak-based.
  *
- * @file Orbit Sprite Memory game logic module.
+ * @file Hop Around Memory game logic module.
  */
 
 import { updateAdaptiveDifficultyState } from '../../components/adaptiveDifficultyService.js';

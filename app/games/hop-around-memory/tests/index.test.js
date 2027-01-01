@@ -1,8 +1,8 @@
 /**
- * index.test.js — Tests for the Orbit Sprite Memory controller, including the tutorial
+ * index.test.js — Tests for the Hop Around Memory controller, including the tutorial
  * wiring and practice rounds.
  *
- * @file Tests for app/games/orbit-sprite-memory/index.js
+ * @file Tests for app/games/hop-around-memory/index.js
  */
 
 import { readFileSync } from 'node:fs';
@@ -42,7 +42,7 @@ const audioServiceMock = await import('../../../components/audioService.js');
 
 jest.unstable_mockModule('../../../components/tutorialService.js', () => ({
   loadTutorialSteps: jest.fn(async () => [
-    { title: 'Welcome to Orbit Sprite Memory', content: '<p>Welcome</p>' },
+    { title: 'Welcome to Hop Around Memory', content: '<p>Welcome</p>' },
   ]),
   // Default replay: the player finishes the tutorial at once.
   runGuidedTutorial: jest.fn((options) => {
@@ -61,7 +61,7 @@ const tutorialServiceMock = await import('../../../components/tutorialService.js
 let mockRunning = false;
 
 jest.unstable_mockModule('../game.js', () => ({
-  GAME_ID: 'orbit-sprite-memory',
+  GAME_ID: 'hop-around-memory',
   TOTAL_SPRITES: 8,
   SPRITE_COLUMNS: 4,
   SPRITE_ROWS: 2,
@@ -433,7 +433,7 @@ describe('exported helper utilities', () => {
 
     await loadBestStatsFromProgress();
 
-    expect(scoreServiceMock.loadGameScore).toHaveBeenCalledWith('orbit-sprite-memory');
+    expect(scoreServiceMock.loadGameScore).toHaveBeenCalledWith('hop-around-memory');
     expect(document.querySelector('#osm-best-score').textContent).toBe('12');
     expect(document.querySelector('#osm-best-level').textContent).toBe('5');
     expect(document.querySelector('#osm-final-best-score').textContent).toBe('12');
@@ -513,7 +513,7 @@ describe('plugin contract and lifecycle', () => {
 
     plugin.stop();
 
-    expect(scoreServiceMock.saveScore).toHaveBeenCalledWith('orbit-sprite-memory', {
+    expect(scoreServiceMock.saveScore).toHaveBeenCalledWith('hop-around-memory', {
       score: 4,
       sessionDurationMs: 0,
       level: 1,
@@ -731,13 +731,13 @@ describe('guided tutorial', () => {
     document.body.innerHTML = '';
   });
 
-  test('start runs the guided tutorial if needed with the Orbit Sprite steps', async () => {
+  test('start runs the guided tutorial if needed with the Hop Around Memory steps', async () => {
     await plugin.start();
     expect(tutorialServiceMock.runGuidedTutorialIfNeeded).toHaveBeenCalledWith(
       expect.objectContaining({
-        gameId: 'orbit-sprite-memory',
+        gameId: 'hop-around-memory',
         container,
-        introSteps: [{ title: 'Welcome to Orbit Sprite Memory', content: '<p>Welcome</p>' }],
+        introSteps: [{ title: 'Welcome to Hop Around Memory', content: '<p>Welcome</p>' }],
         playPracticeRound: expect.any(Function),
         onComplete: expect.any(Function),
       }),
@@ -749,7 +749,7 @@ describe('guided tutorial', () => {
     container.querySelector('#osm-replay-tutorial-btn').click();
     await flushMicrotasks();
     expect(tutorialServiceMock.runGuidedTutorial).toHaveBeenCalledWith(expect.objectContaining({
-      gameId: 'orbit-sprite-memory',
+      gameId: 'hop-around-memory',
       playPracticeRound: expect.any(Function),
     }));
     expect(tutorialServiceMock.runGuidedTutorialIfNeeded).not.toHaveBeenCalled();
@@ -966,7 +966,7 @@ describe('session duration', () => {
     plugin.stop();
 
     expect(scoreServiceMock.saveScore).toHaveBeenCalledWith(
-      'orbit-sprite-memory',
+      'hop-around-memory',
       expect.objectContaining({ sessionDurationMs: 90000 }),
     );
   });

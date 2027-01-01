@@ -1,9 +1,9 @@
 /**
- * index.js — Orbit Sprite Memory plugin entry point.
+ * index.js — Hop Around Memory plugin entry point.
  *
  * Controls DOM interactions, timed round playback, and plugin lifecycle.
  *
- * @file Orbit Sprite Memory game plugin (UI/controller layer).
+ * @file Hop Around Memory game plugin (UI/controller layer).
  */
 
 import * as game from './game.js';
@@ -544,7 +544,7 @@ export function showEndPanel(result) {
 }
 
 /** Human-readable plugin name. */
-const name = 'Orbit Sprite Memory';
+const name = 'Hop Around Memory';
 
 /**
  * Initializes the plugin and wires UI events.

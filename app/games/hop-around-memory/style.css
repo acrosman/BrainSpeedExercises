@@ -1,6 +1,6 @@
-/* ── Orbit Sprite Memory ─────────────────────────────────────────────────── */
+/* ── Hop Around Memory ───────────────────────────────────────────────────── */
 /*
- * All selectors are prefixed with .orbit-memory or .osm- to avoid collisions.
+ * All selectors are prefixed with .hop-around-memory or .osm- to avoid collisions.
  * Shared panel and button styles (.game-welcome, .game-end-panel, .game-results,
  * .game-btn) come from app/style.css — they are NOT duplicated here.
  * CSS custom properties are defined in app/styles/variables.css.
@@ -11,7 +11,7 @@
  *   --osm-border      choice-button border (--border-strong, a 3:1 control boundary)
  */
 
-.orbit-memory {
+.hop-around-memory {
   --osm-accent:      var(--btn-primary-bg);
   --osm-accent-dark: var(--btn-primary-hover);
   --osm-border:      var(--border-strong);
@@ -56,7 +56,7 @@
 /* During tutorial practice the coach banner sits above the game. Shrink the board so the
    whole circle stays on screen during playback. Sprites and choices are placed in percent,
    so they scale with it. */
-.tutorial-coach ~ .orbit-memory .osm-board {
+.tutorial-coach ~ .hop-around-memory .osm-board {
   width: min(94vw, 600px, max(320px, calc(100vh - 500px)));
   height: min(94vw, 600px, max(320px, calc(100vh - 500px)));
 }
