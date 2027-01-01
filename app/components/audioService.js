@@ -261,6 +261,18 @@ export function getAudioOutput(ctx) {
 }
 
 /**
+ * Silence every sound that is playing or scheduled. New sounds are not affected: they get a
+ * fresh output node from {@link getAudioOutput}.
+ */
+export function silenceSounds() {
+  if (!_masterGain) return;
+  // A short fade, because cutting a sound off at once makes a click.
+  _masterGain.gain.setTargetAtTime(0, _masterContext.currentTime, 0.01);
+  _masterGain = null;
+  _masterContext = null;
+}
+
+/**
  * Play a success sound — an ascending two-tone chime.
  *
  * Uses the shared AudioContext from {@link getAudioContext}.

@@ -20,11 +20,11 @@ what is specific to Fast Piggie.
 
 ## Practice controls and hooks
 
-`PRACTICE_CONTROLS` (`PracticeRoundControls`) lets the tutorial show the game area, play a
-round with the real `_playRound` display code (`playRound`), stop it (`stopRound`), find the
-correct wedge and where to ring it (`getCorrectWedge`, and `getWedgeMarker`, which uses
-`wedgeMarkerRegion()`), redraw the wheel (`redrawBoard`), and give the usual answer feedback
-(`showAnswer`).
+`PRACTICE_CONTROLS` (`PracticeRoundControls`) lets the tutorial show the game area, play a round
+with the real `_playRound` display code (`playRound`), stop it (`stopRound`), cut it off for a pause
+(`cancelRound`), find the correct wedge and where to ring it (`getCorrectWedge`, and
+`getWedgeMarker`, which uses `wedgeMarkerRegion()`), redraw the wheel (`redrawBoard`), and give the
+usual answer feedback (`showAnswer`).
 
 `index.js` calls into the tutorial at two points:
 

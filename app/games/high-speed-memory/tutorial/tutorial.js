@@ -10,6 +10,7 @@
  */
 
 import { loadTutorialSteps } from '../../../components/tutorialService.js';
+import * as gameClock from '../../../components/gameClock.js';
 import { createTutorialLauncher } from '../../../components/tutorialLauncher.js';
 import * as game from '../game.js';
 
@@ -83,6 +84,7 @@ export function getTutorialSteps() {
  * @property {(grid: object[], displayMs: number) => void} playRound - Show `grid` face up for
  *   `displayMs`, then flip it face down and take card clicks. The controller marks found
  *   cards `matched` in `grid` itself.
+ * @property {() => void} cancelRound - Cut off a round whose cards are still face up.
  * @property {() => void} stopRound - Cancel the round's timers and ignore further card clicks.
  * @property {(id: number) => HTMLElement} getCard - The card button for a card ID.
  * @property {(message: string) => void} announce - Write to the game's feedback live region.
@@ -204,10 +206,12 @@ function playPracticeRound(context) {
   // Adding the same listener again in round 2 is a no-op, so this never stacks up.
   context.signal.addEventListener('abort', endPractice, { once: true });
 
-  const { grid, displayMs } = game.createPracticeRound();
   return new Promise((resolve) => {
-    _practice = { context, grid, resolve };
     context.setInstructions(PRACTICE_TEXT.watch);
-    _controls.playRound(grid, displayMs);
+    gameClock.runStimulus(() => {
+      const { grid, displayMs } = game.createPracticeRound();
+      _practice = { context, grid, resolve };
+      _controls.playRound(grid, displayMs);
+    }, _controls.cancelRound);
   });
 }

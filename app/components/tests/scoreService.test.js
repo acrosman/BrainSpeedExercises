@@ -22,6 +22,7 @@ const {
   loadProgress,
   loadGameScore,
   clearHistory,
+  flushScores,
   DEFAULT_PLAYER_ID,
 } = await import('../scoreService.js');
 
@@ -372,5 +373,28 @@ describe('clearHistory', () => {
     await clearHistory();
 
     expect(invokeMock).toHaveBeenCalledWith('progress:reset', { playerId: 'default' });
+  });
+});
+
+// ── flushScores ───────────────────────────────────────────────────────────────
+
+describe('flushScores()', () => {
+  it('resolves only after a save nobody waited for has finished', async () => {
+    let finishSave;
+    globalThis.window.api = {
+      invoke: jest.fn((channel) => (channel === 'progress:save'
+        ? new Promise((resolve) => { finishSave = resolve; })
+        : Promise.resolve(buildProgress()))),
+    };
+    const flushed = jest.fn();
+
+    void saveScore('some-game', { score: 1 });
+    const flushing = flushScores().then(flushed);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(flushed).not.toHaveBeenCalled();
+
+    finishSave();
+    await flushing;
+    expect(flushed).toHaveBeenCalled();
   });
 });

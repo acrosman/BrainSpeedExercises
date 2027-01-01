@@ -10,6 +10,7 @@
  */
 
 import { loadTutorialSteps } from '../../../components/tutorialService.js';
+import * as gameClock from '../../../components/gameClock.js';
 import { createTutorialLauncher } from '../../../components/tutorialLauncher.js';
 import * as game from '../game.js';
 
@@ -213,10 +214,12 @@ function playPracticeRound(context) {
   // Adding the same listener again in round 2 is a no-op, so this never stacks up.
   context.signal.addEventListener('abort', endPractice, { once: true });
 
-  const round = game.createPracticeRound();
   return new Promise((resolve) => {
-    _practice = { context, round, resolve };
     context.setInstructions(PRACTICE_TEXT.watch);
-    _controls.playRound(round);
+    gameClock.runStimulus(() => {
+      const round = game.createPracticeRound();
+      _practice = { context, round, resolve };
+      _controls.playRound(round);
+    }, _controls.stopRound);
   });
 }

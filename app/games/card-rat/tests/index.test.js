@@ -638,6 +638,29 @@ describe('shuffling between deck passes', () => {
     expect(container.querySelector('#cr-feedback').textContent).not.toBe('Shuffling');
   });
 
+  test('a pause during the shuffle plays the whole shuffle again afterward', async () => {
+    const gameClock = await import('../../../components/gameClock.js');
+    const container = buildContainer();
+    plugin.init(container);
+    const deckCard = container.querySelector('#cr-deck-card');
+    playShuffle();
+    jest.advanceTimersByTime(600);
+    gameMock.dealNextCard.mockClear();
+
+    gameClock.pause();
+    jest.advanceTimersByTime(60000);
+    expect(deckCard.classList.contains('card-rat__card--shuffling')).toBe(false);
+    expect(gameMock.dealNextCard).not.toHaveBeenCalled();
+
+    gameClock.resume();
+    expect(audioMock.playShuffleSound).toHaveBeenCalledTimes(2);
+    expect(deckCard.classList.contains('card-rat__card--shuffling')).toBe(true);
+    jest.advanceTimersByTime(1199);
+    expect(gameMock.dealNextCard).not.toHaveBeenCalled();
+    jest.advanceTimersByTime(1);
+    expect(gameMock.dealNextCard).toHaveBeenCalledTimes(1);
+  });
+
   test('a slap during the shuffle is scored and shown as usual', () => {
     const container = buildContainer();
     plugin.init(container);

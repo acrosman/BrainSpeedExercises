@@ -12,6 +12,7 @@ import * as game from './game.js';
 import * as render from './render.js';
 import { playFeedbackSound } from '../../components/audioService.js';
 import { saveProgress } from './progress.js';
+import * as gameClock from '../../components/gameClock.js';
 import * as timerService from '../../components/timerService.js';
 import {
   focusHeading,
@@ -100,9 +101,9 @@ let _sessionTimerEl = null;
 let _stimulusRafId = null;
 /** @type {ReturnType<typeof requestAnimationFrame>|null} */
 let _maskRafId = null;
-/** @type {ReturnType<typeof setTimeout>|null} */
+/** @type {import('../../components/gameClock.js').GameTimer|null} */
 let _nextTrialTimer = null;
-/** @type {ReturnType<typeof setTimeout>|null} */
+/** @type {import('../../components/gameClock.js').GameTimer|null} */
 let _flashTimer = null;
 
 /**
@@ -199,6 +200,7 @@ function updateThresholdTrend() {
  * Cancel and clear any pending async handles.
  */
 function clearAsyncHandles() {
+  gameClock.endStimulus();
   if (_stimulusRafId !== null) {
     cancelAnimationFrame(_stimulusRafId);
     _stimulusRafId = null;
@@ -207,12 +209,10 @@ function clearAsyncHandles() {
     cancelAnimationFrame(_maskRafId);
     _maskRafId = null;
   }
-  if (_nextTrialTimer !== null) {
-    clearTimeout(_nextTrialTimer);
-    _nextTrialTimer = null;
-  }
+  gameClock.clearTimer(_nextTrialTimer);
+  _nextTrialTimer = null;
   if (_flashTimer !== null) {
-    clearTimeout(_flashTimer);
+    gameClock.clearTimer(_flashTimer);
     _flashTimer = null;
     clearStageFlash();
   }
@@ -236,11 +236,9 @@ function flashStageFeedback(isSuccess) {
   clearStageFlash();
   _stageEl.classList.add(isSuccess ? 'fov-stage--flash-correct' : 'fov-stage--flash-wrong');
 
-  if (_flashTimer !== null) {
-    clearTimeout(_flashTimer);
-  }
+  gameClock.clearTimer(_flashTimer);
 
-  _flashTimer = setTimeout(() => {
+  _flashTimer = gameClock.startTimeout(() => {
     clearStageFlash();
     _flashTimer = null;
   }, FEEDBACK_FLASH_MS);
@@ -359,6 +357,7 @@ function renderLocationSelector() {
  * Enter response phase after stimulus and mask complete.
  */
 function enterResponsePhase() {
+  gameClock.endStimulus();
   _responseEnabled = true;
   _responseStartMs = nowMs();
 
@@ -374,13 +373,20 @@ function enterResponsePhase() {
 }
 
 /**
- * Start mask phase for a fixed duration using requestAnimationFrame timing.
+ * Cover the stage with the mask and hide the board.
  */
-function runMaskPhase() {
+function showMask() {
   render.setStageMode(_stageEl, 'mask');
 
   render.setMaskVisible(_maskEl, true);
   if (_boardEl) _boardEl.hidden = true;
+}
+
+/**
+ * Start mask phase for a fixed duration using requestAnimationFrame timing.
+ */
+function runMaskPhase() {
+  showMask();
 
   const start = nowMs();
 
@@ -437,9 +443,19 @@ function runStimulusPhase(targetSoa) {
  */
 function startTrial() {
   if (!game.isRunning()) return;
-  _currentTrial = game.createTrialLayout();
-  updateStats();
-  runStimulusPhase(game.getCurrentSoaMs());
+  gameClock.runStimulus(() => {
+    _currentTrial = game.createTrialLayout();
+    updateStats();
+    runStimulusPhase(game.getCurrentSoaMs());
+  }, cancelStimulus);
+}
+
+/**
+ * Cut off the stimulus or mask in progress, leaving the mask on the stage.
+ */
+function cancelStimulus() {
+  clearAsyncHandles();
+  showMask();
 }
 
 /**
@@ -479,7 +495,7 @@ function submitResponse() {
   }
 
   if (game.isRunning()) {
-    _nextTrialTimer = setTimeout(() => {
+    _nextTrialTimer = gameClock.startTimeout(() => {
       _nextTrialTimer = null;
       startTrial();
     }, INTER_TRIAL_DELAY_MS);
@@ -527,6 +543,7 @@ const PRACTICE_CONTROLS = Object.freeze({
     _currentTrial = layout;
     runStimulusPhase(soaMs);
   },
+  cancelTrial: cancelStimulus,
   stopTrial() {
     clearAsyncHandles();
     _responseEnabled = false;

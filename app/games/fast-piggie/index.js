@@ -9,6 +9,7 @@
 
 import * as game from './game.js';
 import { playSuccessSound, playFailureSound } from '../../components/audioService.js';
+import * as gameClock from '../../components/gameClock.js';
 import * as timerService from '../../components/timerService.js';
 import { saveScore } from '../../components/scoreService.js';
 import { focusHeading, returnToMainMenu } from '../../components/gameUtils.js';
@@ -280,8 +281,9 @@ let _currentRound = null; // { wedgeCount, displayDurationMs, outlierWedgeIndex,
 let _clickEnabled = false;
 let _selectedWedge = -1; // for keyboard navigation
 let _hoveredWedge = -1; // for mouse hover highlighting
-let _roundTimer = null; // setTimeout handle
-let _imageFlashTimer = null; // setTimeout handle before image flash
+let _roundTimer = null; // Game clock timer
+let _nextRoundTimer = null; // Game clock timer
+let _imageFlashTimer = null; // Game clock timer before image flash
 // Give the board a small lead-in so previous wedge highlights clear before image flash starts.
 const ROUND_IMAGE_FLASH_DELAY_MS = 15;
 
@@ -328,17 +330,25 @@ function _triggerFlash(type) {
 }
 
 /**
- * Cancel the pending image-flash and image-hide timers.
+ * Cancel the pending image-flash, image-hide, and next-round timers.
  */
 function _clearRoundTimers() {
-  if (_imageFlashTimer) {
-    clearTimeout(_imageFlashTimer);
-    _imageFlashTimer = null;
-  }
-  if (_roundTimer) {
-    clearTimeout(_roundTimer);
-    _roundTimer = null;
-  }
+  gameClock.clearTimer(_imageFlashTimer);
+  _imageFlashTimer = null;
+  gameClock.clearTimer(_roundTimer);
+  _roundTimer = null;
+  gameClock.clearTimer(_nextRoundTimer);
+  _nextRoundTimer = null;
+  gameClock.endStimulus();
+}
+
+/**
+ * Cut off the round on screen before its images vanish, leaving an empty wheel.
+ */
+function _cancelRound() {
+  _clearRoundTimers();
+  _clickEnabled = false;
+  clearImages(_ctx, _canvas.width, _canvas.height, _currentRound.wedgeCount);
 }
 
 /**
@@ -380,8 +390,6 @@ function _highlightKeyboardSelection() {
  * @param {Function} [onImagesHidden] - Called when the images vanish and answers open.
  */
 function _playRound(round, onImagesHidden = () => {}) {
-  _clearRoundTimers();
-
   _clickEnabled = false;
   _selectedWedge = -1;
   const { wedgeCount, imageCount, displayDurationMs, outlierWedgeIndex } = round;
@@ -399,16 +407,17 @@ function _playRound(round, onImagesHidden = () => {}) {
 
   const { width, height } = _canvas;
   clearImages(_ctx, width, height, wedgeCount);
-  _imageFlashTimer = setTimeout(() => {
+  _imageFlashTimer = gameClock.startTimeout(() => {
     _imageFlashTimer = null;
     drawBoard(
       _ctx, width, height, wedgeCount, imageCount, _images,
       outlierWedgeIndex, true, slotAssignment,
     );
 
-    _roundTimer = setTimeout(() => {
+    _roundTimer = gameClock.startTimeout(() => {
+      gameClock.endStimulus();
       clearImages(_ctx, width, height, wedgeCount);
-      _currentRound._imagesHiddenAt = Date.now();
+      _currentRound._imagesHiddenAt = gameClock.now();
       _clickEnabled = true;
       _hoveredWedge = -1;
       _selectedWedge = -1;
@@ -423,7 +432,10 @@ function _playRound(round, onImagesHidden = () => {}) {
  */
 function _runRound() {
   if (!game.isRunning()) return;
-  _playRound(game.generateRound(game.getLevel(), game.getSpeedLevel()));
+  _clearRoundTimers();
+  gameClock.runStimulus(() => {
+    _playRound(game.generateRound(game.getLevel(), game.getSpeedLevel()));
+  }, _cancelRound);
 }
 
 /**
@@ -621,7 +633,7 @@ function _resolveRound(wedge) {
   // Answer speed is the time from the images vanishing to the answer.
   let answerSpeedMs = null;
   if (_currentRound._imagesHiddenAt != null) {
-    answerSpeedMs = Date.now() - _currentRound._imagesHiddenAt;
+    answerSpeedMs = gameClock.now() - _currentRound._imagesHiddenAt;
   }
 
   if (_showAnswerFeedback(wedge)) {
@@ -634,9 +646,7 @@ function _resolveRound(wedge) {
   _updateTrendChart();
   // Auto-advance to next round after a short delay.
   if (game.isRunning()) {
-    setTimeout(() => {
-      _runRound();
-    }, 1000);
+    _nextRoundTimer = gameClock.startTimeout(_runRound, 1000);
   }
 }
 
@@ -671,6 +681,7 @@ function _beginGameSession() {
 const PRACTICE_CONTROLS = Object.freeze({
   showGameArea: _showGameArea,
   playRound: _playRound,
+  cancelRound: _cancelRound,
   stopRound() {
     _clearRoundTimers();
     _clickEnabled = false;

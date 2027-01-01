@@ -1553,6 +1553,15 @@ describe('_triggerFlash and next-round timers', () => {
     jest.runAllTimers(); // fires 600ms flash + 1000ms next-round → _runRound → generateRound
     expect(game.generateRound).toHaveBeenCalled();
   });
+
+  it('stopping cancels the next round, so a quick replay does not get an extra one', async () => {
+    fireCorrectClick();
+    await plugin.stop();
+    await plugin.start();
+    game.generateRound.mockClear();
+    jest.advanceTimersByTime(1000);
+    expect(game.generateRound).not.toHaveBeenCalled();
+  });
 });
 
 describe('_runRound image flash timing', () => {

@@ -100,8 +100,16 @@ Games use the shared services in `app/components/`. Their APIs are in
 - **Saving:** `saveScore(game.GAME_ID, result, extraFields?)` in `stop()`. Never call
   `progress:save` directly. Record in the game's `CLAUDE.md` which fields it saves.
 - **Precise stimulus timing:** stimuli shown for tens of milliseconds are driven with
-  `requestAnimationFrame` and `performance.now()`, not `setTimeout`. Cancel every rAF handle
-  and timeout in `stop()` and `reset()`.
+  `requestAnimationFrame` and `performance.now()`, not a timeout. Cancel every rAF handle
+  and timer in `stop()` and `reset()`.
+- **Pausing:** opening Settings pauses the game through `gameClock.js`; the plugin has no pause
+  method. Use `gameClock.startTimeout()`, never `setTimeout`, for anything that affects play, and
+  `gameClock.now()` to time an answer. Start each trial's stimulus with
+  `gameClock.runStimulus(start, cancel)`, where `start` picks new content, and call
+  `gameClock.endStimulus()` when answers open and in the function that cancels the trial's
+  timers. Do the same in the tutorial's practice round. Frames and audio need nothing more:
+  `cancel` stops the frames, and the pause silences the audio.
+  `pause.integration.test.js` checks every game.
 - **Focus:** Start and Play Again sit in panels that hide when the session starts, so
   `beginGameSession()` must move focus into the game area. Focus goes to the main response
   control, or to the element that holds the round's controls (given `tabindex="-1"` in

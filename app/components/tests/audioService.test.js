@@ -93,6 +93,7 @@ const {
   playSweepPair,
   setMasterVolume,
   getAudioOutput,
+  silenceSounds,
   SWEEP_LOW_FREQ_HZ,
   SWEEP_HIGH_FREQ_HZ,
 } = audioModule;
@@ -903,5 +904,25 @@ describe('master volume', () => {
     expect(output.gain.value).toBe(0);
     setMasterVolume(5);
     expect(output.gain.value).toBe(1);
+  });
+});
+
+describe('silenceSounds', () => {
+  test('fades out the current output and gives new sounds a fresh one', () => {
+    const ctx = {
+      currentTime: 7,
+      destination: {},
+      createGain: jest.fn(() => ({
+        connect: jest.fn(), gain: { value: 1, setTargetAtTime: jest.fn() },
+      })),
+    };
+    const output = getAudioOutput(ctx);
+
+    silenceSounds();
+    silenceSounds();
+
+    expect(output.gain.setTargetAtTime).toHaveBeenCalledTimes(1);
+    expect(output.gain.setTargetAtTime).toHaveBeenCalledWith(0, 7, expect.any(Number));
+    expect(getAudioOutput(ctx)).not.toBe(output);
   });
 });

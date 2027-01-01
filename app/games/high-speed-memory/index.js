@@ -9,6 +9,7 @@
 
 import * as game from './game.js';
 import { playFailureSound, playSuccessSound } from '../../components/audioService.js';
+import * as gameClock from '../../components/gameClock.js';
 import * as timerService from '../../components/timerService.js';
 import { saveScore } from '../../components/scoreService.js';
 import {
@@ -133,26 +134,26 @@ let _flipLock = false;
 let _primaryFound = 0;
 
 /**
- * Pending setTimeout handle for restarting the round after a wrong guess.
- * @type {ReturnType<typeof setTimeout>|null}
+ * Pending game clock timer for restarting the round after a wrong guess.
+ * @type {import('../../components/gameClock.js').GameTimer|null}
  */
 let _roundRestartTimer = null;
 
 /**
- * Pending setTimeout handle for the brief answer-reveal phase after a wrong guess.
- * @type {ReturnType<typeof setTimeout>|null}
+ * Pending game clock timer for the brief answer-reveal phase after a wrong guess.
+ * @type {import('../../components/gameClock.js').GameTimer|null}
  */
 let _answerRevealTimer = null;
 
 /**
- * Pending setTimeout handle for hiding all cards after reveal phase.
- * @type {ReturnType<typeof setTimeout>|null}
+ * Pending game clock timer for hiding all cards after reveal phase.
+ * @type {import('../../components/gameClock.js').GameTimer|null}
  */
 let _hideTimer = null;
 
 /**
- * Pending setTimeout handle for starting the next round after a completed round.
- * @type {ReturnType<typeof setTimeout>|null}
+ * Pending game clock timer for starting the next round after a completed round.
+ * @type {import('../../components/gameClock.js').GameTimer|null}
  */
 let _nextRoundTimer = null;
 
@@ -314,6 +315,7 @@ export function markCardWrong(cardId) {
  * Called by the timer set in startRound.
  */
 export function hideAllCards() {
+  gameClock.endStimulus();
   _roundGrid.forEach((card) => {
     if (!card.matched) {
       hideCardEl(card.id);
@@ -350,7 +352,15 @@ function playRound(grid, displayMs) {
   // Each round replaces the cards, so keep focus in the grid if a card had it.
   keepFocusInside(_gridEl, renderGrid);
   updateFoundDisplay();
-  _hideTimer = setTimeout(hideAllCards, displayMs);
+  _hideTimer = gameClock.startTimeout(hideAllCards, displayMs);
+}
+
+/**
+ * Cut off a round whose cards are still face up: flip them down and keep ignoring clicks.
+ */
+function cancelRound() {
+  clearTimers();
+  _roundGrid.forEach((card) => hideCardEl(card.id));
 }
 
 /**
@@ -361,7 +371,9 @@ export function startRound() {
   if (!game.isRunning()) return;
 
   const level = game.getLevel();
-  playRound(game.generateGrid(level), game.getDisplayDurationMs(level));
+  gameClock.runStimulus(() => {
+    playRound(game.generateGrid(level), game.getDisplayDurationMs(level));
+  }, cancelRound);
   updateStats();
   announce(`Level ${level + 1}. Find the ${game.PRIMARY_COUNT} matching cards.`);
 }
@@ -444,10 +456,10 @@ function onWrongGuess(cardId) {
   updateTrendChart();
   announce('Wrong guess! The round will restart.');
 
-  _roundRestartTimer = setTimeout(() => {
+  _roundRestartTimer = gameClock.startTimeout(() => {
     revealPrimaryCards();
     announce('Here are the target card positions.');
-    _answerRevealTimer = setTimeout(() => {
+    _answerRevealTimer = gameClock.startTimeout(() => {
       startRound();
     }, REVEAL_ANSWER_MS);
   }, WRONG_FLIP_DELAY_MS);
@@ -477,7 +489,7 @@ function onRoundComplete() {
   }
 
   // Brief pause so the player sees the completed board before the next round starts
-  _nextRoundTimer = setTimeout(() => {
+  _nextRoundTimer = gameClock.startTimeout(() => {
     _nextRoundTimer = null;
     startRound();
   }, 1200);
@@ -487,22 +499,15 @@ function onRoundComplete() {
  * Clear any pending timers (used during stop/reset).
  */
 function clearTimers() {
-  if (_roundRestartTimer !== null) {
-    clearTimeout(_roundRestartTimer);
-    _roundRestartTimer = null;
-  }
-  if (_answerRevealTimer !== null) {
-    clearTimeout(_answerRevealTimer);
-    _answerRevealTimer = null;
-  }
-  if (_hideTimer !== null) {
-    clearTimeout(_hideTimer);
-    _hideTimer = null;
-  }
-  if (_nextRoundTimer !== null) {
-    clearTimeout(_nextRoundTimer);
-    _nextRoundTimer = null;
-  }
+  gameClock.endStimulus();
+  gameClock.clearTimer(_roundRestartTimer);
+  _roundRestartTimer = null;
+  gameClock.clearTimer(_answerRevealTimer);
+  _answerRevealTimer = null;
+  gameClock.clearTimer(_hideTimer);
+  _hideTimer = null;
+  gameClock.clearTimer(_nextRoundTimer);
+  _nextRoundTimer = null;
 }
 
 /**
@@ -555,6 +560,7 @@ function beginGameSession() {
 const PRACTICE_CONTROLS = Object.freeze({
   showGameArea,
   playRound,
+  cancelRound,
   stopRound() {
     clearTimers();
     _flipLock = true;

@@ -66,6 +66,9 @@ click on the stimulus (`respond`) ends the trial early. `endTrial` records the r
 listener is attached only while a run is playing. A session starts with focus on the stimulus
 (`#os-stimulus`).
 
+A pause hides the stimulus and `next()` is called again afterward. `SESSION_TRIALS` then picks a
+new one. The practice run moves on only in `record()`, so it shows the same one again.
+
 ## Tutorial
 
 See [tutorial/CLAUDE.md](tutorial/CLAUDE.md). Practice rounds use `isCorrectResponse`,

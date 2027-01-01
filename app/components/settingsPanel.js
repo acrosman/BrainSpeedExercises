@@ -2,13 +2,16 @@
  * settingsPanel.js — The Settings dialog opened from the application menu.
  *
  * Wires the static dialog markup in index.html to the settings and audio services. The
- * dialog can be open during a game, so it keeps key presses from reaching the game.
+ * dialog can be open during a game, so it pauses the game and keeps key presses from reaching
+ * it.
  *
  * @file Settings dialog behavior.
  */
 
 import { playSuccessSound, setMasterVolume } from './audioService.js';
+import { pauseGame, resumeGame } from './gamePause.js';
 import { focusHeading } from './gameUtils.js';
+import { isolateModal } from './modalIsolation.js';
 import { getAppSettings, saveAppSettings } from './settingsService.js';
 
 /**
@@ -36,8 +39,8 @@ export function initSettingsPanel() {
   const label = document.getElementById('settings-volume-value');
   if (!panel || !closeBtn || !slider) return () => {};
 
-  /** Elements this dialog made inert, so closing restores only those. */
-  let isolated = [];
+  /** Undoes what opening made inert. @type {(() => void)|null} */
+  let releasePage = null;
 
   /** Whether another open dialog had made this one inert. */
   let wasInert = false;
@@ -45,9 +48,10 @@ export function initSettingsPanel() {
   /** Element that had focus when the dialog opened. @type {Element|null} */
   let previousFocus = null;
 
-  /** Show the dialog with the saved values and make the rest of the page inert. */
+  /** Pause the game and show the dialog with the saved values. */
   function open() {
     if (!panel.hidden) return;
+    pauseGame();
     previousFocus = document.activeElement;
     slider.value = String(Math.round(getAppSettings().masterVolume * 100));
     showVolume(slider, label);
@@ -57,26 +61,17 @@ export function initSettingsPanel() {
     wasInert = panel.hasAttribute('inert');
     panel.removeAttribute('inert');
     panel.removeAttribute('aria-hidden');
-    isolated = [...document.body.children]
-      .filter((el) => el !== panel && !el.hasAttribute('inert'));
-    isolated.forEach((el) => {
-      el.setAttribute('inert', '');
-      el.setAttribute('aria-hidden', 'true');
-    });
+    releasePage = isolateModal(panel);
     closeBtn.focus();
   }
 
   /**
-   * Hide the dialog and return focus to where it was. If a game replaced that control in the
-   * meantime, focus goes to the heading of the current screen (WCAG 2.4.3).
+   * Hide the dialog, return focus to where it was, and let the game continue. If that control
+   * is gone, focus goes to the heading of the current screen (WCAG 2.4.3).
    */
   function close() {
     panel.hidden = true;
-    isolated.forEach((el) => {
-      el.removeAttribute('inert');
-      el.removeAttribute('aria-hidden');
-    });
-    isolated = [];
+    releasePage();
     if (wasInert) {
       panel.setAttribute('inert', '');
       panel.setAttribute('aria-hidden', 'true');
@@ -85,6 +80,7 @@ export function initSettingsPanel() {
     if (document.activeElement !== previousFocus) {
       focusHeading(document.getElementById('game-container'));
     }
+    resumeGame();
   }
 
   closeBtn.addEventListener('click', close);

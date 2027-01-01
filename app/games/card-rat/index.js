@@ -7,6 +7,7 @@
  */
 
 import * as game from './game.js';
+import * as gameClock from '../../components/gameClock.js';
 import * as timerService from '../../components/timerService.js';
 import {
   playSuccessSound,
@@ -124,7 +125,7 @@ let _finalSpeedEl = null;
 /** @type {HTMLElement|null} */
 let _finalDeckPassesEl = null;
 
-/** @type {ReturnType<typeof setTimeout>|null} */
+/** @type {import('../../components/gameClock.js').GameTimer|null} */
 let _dealTimer = null;
 
 /**
@@ -187,10 +188,9 @@ function getCardLabel(card) {
  * Clear pending deal-loop timer.
  */
 export function clearDealTimer() {
-  if (_dealTimer !== null) {
-    clearTimeout(_dealTimer);
-    _dealTimer = null;
-  }
+  gameClock.clearTimer(_dealTimer);
+  _dealTimer = null;
+  gameClock.endStimulus();
 }
 
 /**
@@ -316,13 +316,16 @@ export function beginDealLoop() {
   showDealHint(next.mustReact);
 
   clearDealTimer();
-  _dealTimer = setTimeout(() => {
-    if (next.deckExhausted) {
-      beginShuffle();
-    } else {
-      beginDealLoop();
-    }
-  }, next.displayDurationMs);
+  // After a pause the same card gets its full time again, because the deck order matters.
+  gameClock.runStimulus(() => {
+    _dealTimer = gameClock.startTimeout(() => {
+      if (next.deckExhausted) {
+        beginShuffle();
+      } else {
+        beginDealLoop();
+      }
+    }, next.displayDurationMs);
+  }, clearDealTimer);
 }
 
 /**
@@ -339,22 +342,27 @@ export function beginShuffle() {
   updateStats();
 
   clearDealTimer();
-  _dealTimer = setTimeout(playShuffle, game.SHUFFLE_PAUSE_MS);
+  _dealTimer = gameClock.startTimeout(playShuffle, game.SHUFFLE_PAUSE_MS);
 }
 
 /**
  * Shuffle the deck with its sound and animation, then deal the first card of the new pass.
  */
 export function playShuffle() {
-  if (_deckCardEl) _deckCardEl.classList.add('card-rat__card--shuffling');
-  if (areCardSoundsOn()) {
-    playShuffleSound();
-  }
+  gameClock.runStimulus(() => {
+    if (_deckCardEl) _deckCardEl.classList.add('card-rat__card--shuffling');
+    if (areCardSoundsOn()) {
+      playShuffleSound();
+    }
 
-  _dealTimer = setTimeout(() => {
+    _dealTimer = gameClock.startTimeout(() => {
+      renderDeckBack();
+      beginDealLoop();
+    }, game.SHUFFLE_DURATION_MS);
+  }, () => {
+    clearDealTimer();
     renderDeckBack();
-    beginDealLoop();
-  }, game.SHUFFLE_DURATION_MS);
+  });
 }
 
 /**

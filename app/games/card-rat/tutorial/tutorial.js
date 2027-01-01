@@ -11,6 +11,7 @@
  */
 
 import { loadTutorialSteps } from '../../../components/tutorialService.js';
+import * as gameClock from '../../../components/gameClock.js';
 import { createTutorialLauncher } from '../../../components/tutorialLauncher.js';
 import * as game from '../game.js';
 
@@ -100,7 +101,10 @@ let _controls = null;
  *   slapReason: string|null }|null}
  */
 let _practice = null;
-/** Timer that deals the next practice card. @type {ReturnType<typeof setTimeout>|null} */
+/**
+ * Timer that deals the next practice card.
+ * @type {import('../../../components/gameClock.js').GameTimer|null}
+ */
 let _dealTimer = null;
 
 /**
@@ -138,10 +142,9 @@ export function isPracticing() {
 
 /** Cancel the timer for the next practice card, if one is pending. */
 function clearDealTimer() {
-  if (_dealTimer !== null) {
-    clearTimeout(_dealTimer);
-    _dealTimer = null;
-  }
+  gameClock.clearTimer(_dealTimer);
+  _dealTimer = null;
+  gameClock.endStimulus();
 }
 
 /**
@@ -168,6 +171,7 @@ export function handlePracticeSlap() {
  * the slap control is marked and the coach says why to slap.
  */
 function dealPracticeCard() {
+  clearDealTimer();
   const practice = _practice;
   practice.index += 1;
   const { cards, index, context } = practice;
@@ -180,7 +184,9 @@ function dealPracticeCard() {
   _controls.dealCard(card, practice.slapReason !== null);
 
   if (index < cards.length - 1) {
-    _dealTimer = setTimeout(dealPracticeCard, game.calculateDisplayDuration(0));
+    gameClock.runStimulus(() => {
+      _dealTimer = gameClock.startTimeout(dealPracticeCard, game.calculateDisplayDuration(0));
+    }, clearDealTimer);
     return;
   }
   if (context.guided) {

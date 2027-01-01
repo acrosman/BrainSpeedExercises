@@ -148,13 +148,13 @@ function guideStimulus(context, isNoGo) {
  */
 function createPracticeRun(context, finish) {
   const stimuli = game.createPracticeSequence(context.round);
-  let index = -1;
+  let index = 0;
   let misses = 0;
   let noGoHits = 0;
 
   return {
+    // Moves on only once a trial is recorded, so one cut off by a pause is shown again.
     next() {
-      index += 1;
       const stimulus = stimuli[index];
       if (!stimulus) return null;
       if (context.guided) guideStimulus(context, stimulus.isNoGo);
@@ -169,6 +169,7 @@ function createPracticeRun(context, finish) {
           ? { correct: true }
           : { correct: false, feedback: PRACTICE_TEXT.mistakes(misses, noGoHits) });
       }
+      index += 1;
       return correct ? 'correct' : 'wrong';
     },
   };

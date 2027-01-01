@@ -104,6 +104,22 @@
         </div>
     </div>
 
+    <!-- ── Countdown shown before a paused game continues ─────────────────── -->
+    <div
+        id="resume-countdown"
+        class="resume-countdown"
+        hidden
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="resume-countdown-title"
+        tabindex="-1"
+    >
+        <div class="resume-countdown__inner">
+            <h2 id="resume-countdown-title" class="resume-countdown__title">Resuming in</h2>
+            <p id="resume-countdown-value" class="resume-countdown__value" aria-live="assertive">3</p>
+        </div>
+    </div>
+
     <footer>
         <p>Brain Speed Exercises</p>
     </footer>

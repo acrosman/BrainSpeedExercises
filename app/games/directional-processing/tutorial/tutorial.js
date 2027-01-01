@@ -10,6 +10,7 @@
  */
 
 import { loadTutorialSteps } from '../../../components/tutorialService.js';
+import * as gameClock from '../../../components/gameClock.js';
 import { createTutorialLauncher } from '../../../components/tutorialLauncher.js';
 import * as game from '../game.js';
 
@@ -86,6 +87,7 @@ export function getTutorialSteps() {
  *   driftSpeedMultiplier: number }, onStimulusEnd: () => void) => void} playTrial - Play
  *   `trial` with the real stimulus, mask, and response phase, calling `onStimulusEnd` when the
  *   stimulus gives way to the mask.
+ * @property {() => void} cancelTrial - Cut off a trial that has not reached its response phase.
  * @property {() => void} stopTrial - Cancel the trial's frames and timers and close responses.
  * @property {(direction: string) => HTMLElement} getDirectionButton - The button for a
  *   direction.
@@ -194,7 +196,9 @@ function playPracticeTrial(context) {
   return new Promise((resolve) => {
     _practice = { context, resolve };
     context.setInstructions(PRACTICE_TEXT.watch);
-    const trial = game.generatePracticeTrial();
-    _controls.playTrial(trial, () => promptPracticeResponse(context, trial.direction));
+    gameClock.runStimulus(() => {
+      const trial = game.generatePracticeTrial();
+      _controls.playTrial(trial, () => promptPracticeResponse(context, trial.direction));
+    }, _controls.cancelTrial);
   });
 }

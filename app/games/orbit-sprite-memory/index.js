@@ -8,6 +8,7 @@
 
 import * as game from './game.js';
 import { playFeedbackSound } from '../../components/audioService.js';
+import * as gameClock from '../../components/gameClock.js';
 import * as timerService from '../../components/timerService.js';
 import { saveScore, loadGameScore } from '../../components/scoreService.js';
 import {
@@ -121,7 +122,7 @@ let _trendEmptyEl = null;
 /** @type {HTMLElement|null} */
 let _trendLatestEl = null;
 
-/** @type {ReturnType<typeof setTimeout>[]} */
+/** @type {import('../../components/gameClock.js').GameTimer[]} */
 let _timers = [];
 
 /** @type {Set<number>} */
@@ -144,7 +145,7 @@ export function flashBoard(type) {
   // Restart animation when reusing the same class.
   void _boardEl.offsetWidth;
   _boardEl.classList.add(type === 'success' ? 'osm-board--success' : 'osm-board--failure');
-  _timers.push(setTimeout(() => {
+  _timers.push(gameClock.startTimeout(() => {
     if (_boardEl) _boardEl.classList.remove('osm-board--success', 'osm-board--failure');
   }, 320));
 }
@@ -262,8 +263,9 @@ export async function loadBestStatsFromProgress() {
  * Clears all scheduled timers.
  */
 export function clearTimers() {
-  _timers.forEach((timer) => clearTimeout(timer));
+  _timers.forEach(gameClock.clearTimer);
   _timers = [];
+  gameClock.endStimulus();
 }
 
 /**
@@ -410,13 +412,14 @@ export function startPlayback(round) {
 
   const totalPositions = round.shownPositions.length;
   round.steps.forEach((step, index) => {
-    _timers.push(setTimeout(() => {
+    _timers.push(gameClock.startTimeout(() => {
       showPlaybackStep(step, totalPositions);
     }, round.displayMs * index));
   });
 
   const endDelay = round.displayMs * round.steps.length;
-  _timers.push(setTimeout(() => {
+  _timers.push(gameClock.startTimeout(() => {
+    gameClock.endStimulus();
     if (_activeSpriteEl) {
       _activeSpriteEl.hidden = true;
     }
@@ -464,7 +467,7 @@ export function playRound(round) {
  * Starts a fresh round at the current level.
  */
 export function startRound() {
-  playRound(game.createRound(game.getLevel()));
+  gameClock.runStimulus(() => playRound(game.createRound(game.getLevel())), stopRound);
 }
 
 /**
@@ -516,9 +519,9 @@ export function submitSelection() {
   clearTimers();
   showRoundReveal(_currentRound);
 
-  _timers.push(setTimeout(() => {
+  _timers.push(gameClock.startTimeout(() => {
     clearRevealSprites();
-    _timers.push(setTimeout(() => {
+    _timers.push(gameClock.startTimeout(() => {
       startRound();
     }, NEXT_ROUND_DELAY_MS));
   }, REVEAL_ALL_MS));

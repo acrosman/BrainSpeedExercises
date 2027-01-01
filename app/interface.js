@@ -9,7 +9,7 @@
 import { createGameCard } from './components/gameCard.js';
 import { buildHistoryPanel } from './components/historyView.js';
 import { formatDuration, getTodayDateString } from './components/timerService.js';
-import { clearHistory } from './components/scoreService.js';
+import { clearHistory, flushScores } from './components/scoreService.js';
 import { focusHeading } from './components/gameUtils.js';
 import { logger } from './components/logService.js';
 import { setMasterVolume } from './components/audioService.js';
@@ -236,6 +236,8 @@ document.addEventListener('DOMContentLoaded', async () => {
           logger.error('Error saving progress on quit', err);
         }
       }
+      // Most games start their save without waiting for it.
+      await flushScores();
       await flushSettings();
       try {
         await window.api.invoke('app:quit-ready');

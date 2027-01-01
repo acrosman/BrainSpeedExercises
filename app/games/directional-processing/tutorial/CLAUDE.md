@@ -17,10 +17,10 @@ what is specific to Directional Processing.
 
 ## Practice controls and hooks
 
-`PRACTICE_CONTROLS` (`PracticeTrialControls`) lets the tutorial show the game area, play a
-trial with the real `runStimulusPhase` → mask → response code (`playTrial`), stop it
-(`stopTrial`), find the direction buttons, and give the usual answer feedback (`showResult`:
-sound, announcement, flash, and the correct-button highlight after a miss).
+`PRACTICE_CONTROLS` (`PracticeTrialControls`) lets the tutorial show the game area, play a trial
+with the real `runStimulusPhase` → mask → response code (`playTrial`), stop it (`stopTrial`), cut it
+off for a pause (`cancelTrial`), find the direction buttons, and give the usual answer feedback
+(`showResult`: sound, announcement, flash, and the correct-button highlight after a miss).
 
 While `isPracticing()`, `handleDirectionResponse` sends the answer to
 `finishPracticeTrial(success)` in place of `recordTrial`, the stats, the trend chart, and the

@@ -16,6 +16,9 @@ import { getTodayDateString } from './timerService.js';
 /** Default player ID used throughout the application. */
 export const DEFAULT_PLAYER_ID = 'default';
 
+/** Resolves once every save started so far has finished. @type {Promise<void>} */
+let _pendingSaves = Promise.resolve();
+
 /**
  * Save game results for the given game, merging with existing progress.
  *
@@ -49,7 +52,31 @@ export const DEFAULT_PLAYER_ID = 'default';
  * @returns {Promise<object|null>} The updated game record on success, or `null` if `window.api`
  *   is unavailable or any error occurs during the load/save cycle.
  */
-export async function saveScore(gameId, result, extraFields = {}) {
+export function saveScore(gameId, result, extraFields = {}) {
+  const save = mergeAndSave(gameId, result, extraFields);
+  _pendingSaves = Promise.all([_pendingSaves, save]).then(() => {});
+  return save;
+}
+
+/**
+ * Resolves once every save started so far has finished. Games do not wait for their own saves,
+ * so the shell waits here before the app exits.
+ *
+ * @returns {Promise<void>}
+ */
+export function flushScores() {
+  return _pendingSaves;
+}
+
+/**
+ * Do the work of {@link saveScore}. Never rejects.
+ *
+ * @param {string} gameId
+ * @param {object} result
+ * @param {((prevRecord: object) => object) | object} extraFields
+ * @returns {Promise<object|null>}
+ */
+async function mergeAndSave(gameId, result, extraFields) {
   if (typeof window === 'undefined' || !window.api) return null;
 
   const {

@@ -5,8 +5,11 @@ import { readFileSync } from 'fs';
 const playSuccessSound = jest.fn();
 const setMasterVolume = jest.fn();
 const saveAppSettings = jest.fn();
+const pauseGame = jest.fn();
+const resumeGame = jest.fn();
 
 jest.unstable_mockModule('../audioService.js', () => ({ playSuccessSound, setMasterVolume }));
+jest.unstable_mockModule('../gamePause.js', () => ({ pauseGame, resumeGame }));
 jest.unstable_mockModule('../settingsService.js', () => ({
   getAppSettings: () => ({ masterVolume: 0.4 }),
   saveAppSettings,
@@ -39,6 +42,16 @@ describe('settingsPanel', () => {
     expect(byId('settings-volume-value').textContent).toBe('40%');
     expect(document.activeElement).toBe(byId('settings-close-btn'));
     expect(byId('game-container').hasAttribute('inert')).toBe(true);
+  });
+
+  test('pauses the game while open and lets it continue on close', () => {
+    expect(pauseGame).toHaveBeenCalledTimes(1);
+    expect(resumeGame).not.toHaveBeenCalled();
+
+    byId('settings-close-btn').click();
+
+    expect(pauseGame).toHaveBeenCalledTimes(1);
+    expect(resumeGame).toHaveBeenCalledTimes(1);
   });
 
   test('applies the volume while sliding and saves it on release', () => {

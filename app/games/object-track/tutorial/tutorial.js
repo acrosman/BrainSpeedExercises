@@ -10,6 +10,7 @@
  */
 
 import { loadTutorialSteps } from '../../../components/tutorialService.js';
+import * as gameClock from '../../../components/gameClock.js';
 import { createTutorialLauncher } from '../../../components/tutorialLauncher.js';
 import * as game from '../game.js';
 
@@ -91,6 +92,7 @@ export function getTutorialSteps() {
  * @property {(circles: object[], trackingDurationMs: number) => void} playRound - Highlight
  *   the targets in `circles`, move every circle for `trackingDurationMs`, then take circle
  *   clicks.
+ * @property {() => void} cancelRound - Cut off a round whose circles have not stopped yet.
  * @property {() => void} stopRound - Cancel the round's timers and ignore further clicks.
  * @property {(id: number) => HTMLElement} getCircle - The circle button for a circle ID.
  * @property {(message: string) => void} announce - Write to the game's feedback live region.
@@ -218,10 +220,12 @@ function playPracticeRound(context) {
 
   // Measure after showGameArea, so the arena has its size.
   const { width, height } = _controls.getArenaBounds();
-  const { circles, trackingDurationMs } = game.createPracticeRound(width, height);
   return new Promise((resolve) => {
-    _practice = { context, circles, resolve };
     context.setInstructions(PRACTICE_TEXT.watch);
-    _controls.playRound(circles, trackingDurationMs);
+    gameClock.runStimulus(() => {
+      const { circles, trackingDurationMs } = game.createPracticeRound(width, height);
+      _practice = { context, circles, resolve };
+      _controls.playRound(circles, trackingDurationMs);
+    }, _controls.cancelRound);
   });
 }

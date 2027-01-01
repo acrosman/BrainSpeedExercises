@@ -10,6 +10,7 @@
  */
 
 import { loadTutorialSteps } from '../../../components/tutorialService.js';
+import * as gameClock from '../../../components/gameClock.js';
 import { createTutorialLauncher } from '../../../components/tutorialLauncher.js';
 import * as game from '../game.js';
 
@@ -194,7 +195,9 @@ function playPracticeTrial(context) {
   return new Promise((resolve) => {
     _practice = { context, resolve };
     context.setInstructions(PRACTICE_TEXT.listen);
-    const trial = game.generatePracticeTrial();
-    _controls.playTrial(trial, () => promptPracticeResponse(context, trial.sequence));
+    gameClock.runStimulus(() => {
+      const trial = game.generatePracticeTrial();
+      _controls.playTrial(trial, () => promptPracticeResponse(context, trial.sequence));
+    }, _controls.stopTrial);
   });
 }

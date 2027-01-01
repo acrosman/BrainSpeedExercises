@@ -20,6 +20,9 @@ Rules for every component:
 | `settingsService.js` | shell | Saved app and game settings, with defaults |
 | `settingsPanel.js` | shell | The Settings dialog |
 | `settingControls.js` | games | Binds a game's checkbox to a saved setting |
+| `gameClock.js` | games, `timerService` | Pausable timers, and restarting a cut-off stimulus |
+| `gamePause.js` | `settingsPanel` | Pauses the game; counts down before it continues |
+| `modalIsolation.js` | shell, tutorials | `isolateModal(dialog)`, which makes the page behind a modal inert |
 | `timerService.js` | games, shell | Session timer, `formatDuration`, today's date key |
 | `logService.js` | all renderer code | `logger.*`, forwarded to `electron-log` |
 | `audioService.js` | games | The shared `AudioContext` and every sound effect |
@@ -45,6 +48,8 @@ All progress reads and writes for the `'default'` player (`DEFAULT_PLAYER_ID`).
   depends on the saved one, or a plain object to overwrite.
 - It resolves to the new game record, or `null` on any failure. It never throws, so a failed
   save cannot interrupt play.
+- `flushScores()` resolves when the saves in progress finish. Games do not wait for
+  `saveScore()`, so the shell waits here before the app quits.
 - `loadProgress()` returns the whole progress object (an empty one on failure), and
   `loadGameScore(gameId)` returns one game's record (`{}` if none). `clearHistory()` calls
   `progress:reset`.
@@ -65,9 +70,27 @@ All progress reads and writes for the `'default'` player (`DEFAULT_PLAYER_ID`).
 `initSettingsPanel()` wires the dialog in `index.html`. `bindSettingCheckbox(input, context,
 key)` in `settingControls.js` shows a saved value on a game's checkbox and saves changes.
 
+## `gameClock.js`, `gamePause.js`
+
+`gameClock.js` is the one clock every game's play runs on, so pausing it pauses any game.
+
+- `startTimeout(fn, ms)` and `startInterval(fn, ms)` return a timer for `clearTimer(timer)`
+  (`null` is fine). A pause keeps the time each has left. `now()` is `Date.now()` without the
+  pauses; only differences between readings mean anything.
+- `runStimulus(start, cancel)` begins something that must be seen or heard whole, and
+  `endStimulus()` marks it finished. A pause in between calls `cancel` at once and `start` again
+  on `resume()`, unscored. `start` also waits if the clock is already paused.
+- `isActive()` is true while anything is being timed.
+
+`gamePause.js` is what the shell's dialogs use. `pauseGame()` pauses the clock and calls
+`silenceSounds()`. `resumeGame()` shows the `#resume-countdown` modal for `COUNTDOWN_FROM`
+seconds and then resumes, or resumes at once when nothing is being timed. Pausing again during
+the countdown takes it down.
+
 ## `timerService.js`
 
-One session timer shared by whichever game is running.
+One session timer shared by whichever game is running. It runs on the game clock, so paused time
+is not counted.
 
 - `startTimer(onTick?, tickIntervalMs = 1000)` restarts the timer. `onTick(elapsedMs)` drives a
   live display.
@@ -90,6 +113,8 @@ where Web Audio is missing. Every sound resumes a suspended context and swallows
 - `setMasterVolume(volume)` sets the volume (0–1) for every sound, including ones playing now.
   Connect each new sound to `getAudioOutput(ctx)`, never to `ctx.destination`, or the volume
   will not apply to it.
+- `silenceSounds()` fades out everything playing or scheduled. It drops the output node, so
+  sounds started later are heard.
 - Feedback: `playSuccessSound()`, `playFailureSound()`, and `playFeedbackSound(isSuccess)`.
 - `playCardFlickSound()`: a short card snap.
 - `playShuffleSound()`: a deck riffle, generated as softened noise that flutters as the cards
@@ -214,7 +239,7 @@ only through the practice-round context described below.
 - Overlay, coach, and marker styles are the `.tutorial-overlay*`, `.tutorial-coach*`, and
   `.tutorial-marker*` classes in `app/styles/game-shared.css`. Do not restyle them per game.
 - The overlay is a modal. It sits inside the game container, not under `<body>`, so while it
-  is open `_isolateDialog` sets `inert` and `aria-hidden="true"` on the siblings of the
+  is open `isolateModal` sets `inert` and `aria-hidden="true"` on the siblings of the
   overlay and of each of its ancestors up to `<body>`. Closing undoes only what it set (an
   element that was already inert stays inert) and returns focus to the control that opened
   the overlay, if focus was still inside it. Every path that removes the overlay goes through

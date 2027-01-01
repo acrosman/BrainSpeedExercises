@@ -21,3 +21,52 @@
   width: 100%;
   accent-color: var(--btn-primary-bg);
 }
+
+/* ── Resume countdown ────────────────────────────────────────────────────────
+ * Shown after Settings closes during a game. It has no scrim, and the card sits at the top,
+ * so the player can find their place in the game.
+ */
+
+.resume-countdown {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 1.5rem 1rem;
+}
+
+.resume-countdown[hidden] {
+  display: none;
+}
+
+.resume-countdown__inner {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 0.75rem 1.5rem;
+  background: var(--bg-card);
+  border: 2px solid var(--focus-ring);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-2);
+}
+
+.resume-countdown__title,
+.resume-countdown__value {
+  margin: 0;
+  color: var(--text-heading);
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-weight: 600;
+}
+
+.resume-countdown__value {
+  min-width: 1.5ch;
+  text-align: center;
+}
+
+/* The card's border marks the focus; an outline would run around the whole window. */
+.resume-countdown:focus-visible {
+  outline: none;
+}

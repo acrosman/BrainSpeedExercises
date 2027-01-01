@@ -17,9 +17,10 @@ what is specific to Field of View.
 
 ## Practice controls and hooks
 
-`PRACTICE_CONTROLS` (`PracticeTrialControls`) lets the tutorial show the game area, play a
-layout with the real stimulus → mask → response code (`playTrial`), stop it (`stopTrial`),
-find the kitten buttons and location squares, and write to the feedback region.
+`PRACTICE_CONTROLS` (`PracticeTrialControls`) lets the tutorial show the game area, play a layout
+with the real stimulus → mask → response code (`playTrial`), stop it (`stopTrial`), cut it off for a
+pause (`cancelTrial`), find the kitten buttons and location squares, and write to the feedback
+region.
 
 `index.js` calls into the tutorial at three points, each only while `isPracticing()`:
 

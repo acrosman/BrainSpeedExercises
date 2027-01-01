@@ -10,6 +10,7 @@
 
 import * as game from './game.js';
 import { playSuccessSound, playFailureSound } from '../../components/audioService.js';
+import * as gameClock from '../../components/gameClock.js';
 import * as timerService from '../../components/timerService.js';
 import { saveScore } from '../../components/scoreService.js';
 import { focusHeading, returnToMainMenu } from '../../components/gameUtils.js';
@@ -130,7 +131,8 @@ let _finalTrialsEl = null;
  * plays {@link SESSION_TRIALS}.
  *
  * @typedef {object} TrialRun
- * @property {() => (Stimulus|null)} next - The next stimulus, or `null` to end the run.
+ * @property {() => (Stimulus|null)} next - The next stimulus, or `null` to end the run. Called
+ *   again without a `record` when a pause cut the last one off.
  * @property {(stimulus: Stimulus, pressed: boolean, responseMs: number) => ('correct'|'wrong')}
  *   record - Score a finished trial. `responseMs` is the time from the stimulus appearing to
  *   the end of the trial.
@@ -148,7 +150,7 @@ let _stimulusShownAt = 0;
 /**
  * The one pending timeout: the stimulus display window, the feedback period, or the gap
  * before the next trial. They run one after another, never together.
- * @type {ReturnType<typeof setTimeout>|null}
+ * @type {import('../../components/gameClock.js').GameTimer|null}
  */
 let _timer = null;
 
@@ -330,8 +332,9 @@ const SESSION_TRIALS = Object.freeze({
 
 /** Cancel the pending timeout, if any. */
 function clearTimer() {
-  clearTimeout(_timer);
+  gameClock.clearTimer(_timer);
   _timer = null;
+  gameClock.endStimulus();
 }
 
 /**
@@ -362,7 +365,7 @@ export function playTrials(run) {
 
 /** Begin the next trial after the inter-stimulus interval. */
 function scheduleNextTrial() {
-  _timer = setTimeout(beginTrial, ISI_MS);
+  _timer = gameClock.startTimeout(beginTrial, ISI_MS);
 }
 
 /**
@@ -370,17 +373,23 @@ function scheduleNextTrial() {
  * when it has no more stimuli.
  */
 export function beginTrial() {
-  const stimulus = _run.next();
-  if (!stimulus) {
-    stopTrials();
-    return;
-  }
-  _stimulus = stimulus;
-  _stimulusShownAt = Date.now();
-  showImage(stimulus.imageKey);
-  if (stimulus.displayMs !== null) {
-    _timer = setTimeout(endTrial, stimulus.displayMs);
-  }
+  gameClock.runStimulus(() => {
+    const stimulus = _run.next();
+    if (!stimulus) {
+      stopTrials();
+      return;
+    }
+    _stimulus = stimulus;
+    _stimulusShownAt = Date.now();
+    showImage(stimulus.imageKey);
+    if (stimulus.displayMs !== null) {
+      _timer = gameClock.startTimeout(endTrial, stimulus.displayMs);
+    }
+  }, () => {
+    clearTimer();
+    _stimulus = null;
+    hideImage();
+  });
 }
 
 /**
@@ -398,7 +407,7 @@ export function endTrial(pressed = false) {
   const outcome = _run.record(stimulus, pressed, Date.now() - _stimulusShownAt);
   if (stimulus.isNoGo || outcome === 'wrong') {
     showFeedback(outcome, stimulus.isNoGo);
-    _timer = setTimeout(() => {
+    _timer = gameClock.startTimeout(() => {
       hideFeedback();
       scheduleNextTrial();
     }, FEEDBACK_DURATION_MS);
