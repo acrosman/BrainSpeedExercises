@@ -177,33 +177,33 @@ async function flushMicrotasks() {
 function buildContainer() {
   const el = document.createElement('div');
   el.innerHTML = `
-    <div id="osm-instructions"></div>
-    <div id="osm-game-area" hidden></div>
-    <div id="osm-end-panel" hidden><h2>Session Ended</h2></div>
-    <button id="osm-start-btn" type="button"></button>
-    <button id="osm-replay-tutorial-btn" type="button"></button>
-    <button id="osm-stop-btn" type="button"></button>
-    <button id="osm-play-again-btn" type="button"></button>
-    <button id="osm-return-btn" type="button"></button>
-    <div id="osm-board" tabindex="-1">
-      <div id="osm-active-sprite" hidden></div>
-      <div id="osm-feedback"></div>
+    <div id="ham-instructions"></div>
+    <div id="ham-game-area" hidden></div>
+    <div id="ham-end-panel" hidden><h2>Session Ended</h2></div>
+    <button id="ham-start-btn" type="button"></button>
+    <button id="ham-replay-tutorial-btn" type="button"></button>
+    <button id="ham-stop-btn" type="button"></button>
+    <button id="ham-play-again-btn" type="button"></button>
+    <button id="ham-return-btn" type="button"></button>
+    <div id="ham-board" tabindex="-1">
+      <div id="ham-active-sprite" hidden></div>
+      <div id="ham-feedback"></div>
     </div>
-    <div id="osm-target-wrap"><div id="osm-target-preview"></div></div>
-    <label id="osm-target-toggle-label" for="osm-target-toggle">
-      <input id="osm-target-toggle" type="checkbox" checked>
+    <div id="ham-target-wrap"><div id="ham-target-preview"></div></div>
+    <label id="ham-target-toggle-label" for="ham-target-toggle">
+      <input id="ham-target-toggle" type="checkbox" checked>
       Show target image
     </label>
-    <strong id="osm-score">0</strong>
-    <strong id="osm-level">1</strong>
-    <strong id="osm-streak">0</strong>
-    <strong id="osm-best-level">1</strong>
-    <strong id="osm-best-score">0</strong>
-    <strong id="osm-final-score">0</strong>
-    <strong id="osm-final-level">1</strong>
-    <strong id="osm-final-best-level">1</strong>
-    <strong id="osm-final-best-score">0</strong>
-    <strong id="osm-session-timer">00:00</strong>
+    <strong id="ham-score">0</strong>
+    <strong id="ham-level">1</strong>
+    <strong id="ham-streak">0</strong>
+    <strong id="ham-best-level">1</strong>
+    <strong id="ham-best-score">0</strong>
+    <strong id="ham-final-score">0</strong>
+    <strong id="ham-final-level">1</strong>
+    <strong id="ham-final-best-level">1</strong>
+    <strong id="ham-final-best-score">0</strong>
+    <strong id="ham-session-timer">00:00</strong>
   `;
   document.body.appendChild(el);
   return el;
@@ -234,17 +234,17 @@ describe('exported helper utilities', () => {
 
   test('announces status text and updates stat labels', () => {
     announce('hello');
-    expect(document.querySelector('#osm-feedback').textContent).toBe('hello');
+    expect(document.querySelector('#ham-feedback').textContent).toBe('hello');
 
     updateStats();
-    expect(document.querySelector('#osm-score').textContent).toBe('4');
-    expect(document.querySelector('#osm-level').textContent).toBe('2');
-    expect(document.querySelector('#osm-streak').textContent).toBe('2');
+    expect(document.querySelector('#ham-score').textContent).toBe('4');
+    expect(document.querySelector('#ham-level').textContent).toBe('2');
+    expect(document.querySelector('#ham-streak').textContent).toBe('2');
   });
 
   test('showPlaybackStep positions and reveals active sprite', () => {
     showPlaybackStep({ spriteId: 2, positionIndex: 3 }, 5);
-    const sprite = document.querySelector('#osm-active-sprite');
+    const sprite = document.querySelector('#ham-active-sprite');
     expect(sprite.hidden).toBe(false);
     expect(sprite.style.backgroundPosition).toContain('%');
   });
@@ -256,19 +256,19 @@ describe('exported helper utilities', () => {
   });
 
   test('clearChoiceButtons removes existing choice nodes', () => {
-    const board = document.querySelector('#osm-board');
+    const board = document.querySelector('#ham-board');
     const btn = document.createElement('button');
-    btn.className = 'osm-choice-btn';
+    btn.className = 'ham-choice-btn';
     board.appendChild(btn);
 
     clearChoiceButtons();
-    expect(document.querySelectorAll('.osm-choice-btn')).toHaveLength(0);
+    expect(document.querySelectorAll('.ham-choice-btn')).toHaveLength(0);
   });
 
   test('clearChoiceButtons moves focus from a removed button to the board', () => {
-    const board = document.querySelector('#osm-board');
+    const board = document.querySelector('#ham-board');
     const btn = document.createElement('button');
-    btn.className = 'osm-choice-btn';
+    btn.className = 'ham-choice-btn';
     board.appendChild(btn);
     btn.focus();
 
@@ -278,34 +278,34 @@ describe('exported helper utilities', () => {
 
   test('renderChoiceButtons adds selectable nodes', () => {
     renderChoiceButtons({ shownPositions: [1, 2, 5] });
-    expect(document.querySelectorAll('.osm-choice-btn')).toHaveLength(3);
+    expect(document.querySelectorAll('.ham-choice-btn')).toHaveLength(3);
   });
 
   test('togglePosition marks and unmarks button once input is enabled', async () => {
     await plugin.start();
     jest.advanceTimersByTime(400);
 
-    const btn = document.querySelector('.osm-choice-btn');
+    const btn = document.querySelector('.ham-choice-btn');
     const position = Number(btn.dataset.position);
     togglePosition(position, btn);
-    expect(btn.classList.contains('osm-choice-btn--selected')).toBe(true);
+    expect(btn.classList.contains('ham-choice-btn--selected')).toBe(true);
 
     togglePosition(position, btn);
-    expect(btn.classList.contains('osm-choice-btn--selected')).toBe(false);
+    expect(btn.classList.contains('ham-choice-btn--selected')).toBe(false);
   });
 
   test('startPlayback schedules round playback and enables choices at end', () => {
     startPlayback(gameMock.createRound());
     jest.advanceTimersByTime(200);
 
-    expect(document.querySelector('#osm-active-sprite').hidden).toBe(true);
-    expect(document.querySelectorAll('.osm-choice-btn').length).toBeGreaterThan(0);
+    expect(document.querySelector('#ham-active-sprite').hidden).toBe(true);
+    expect(document.querySelectorAll('.ham-choice-btn').length).toBeGreaterThan(0);
   });
 
   test('startRound requests round from game logic and sets target preview', () => {
     startRound();
     expect(gameMock.createRound).toHaveBeenCalled();
-    expect(document.querySelector('#osm-target-preview').style.backgroundPosition).toContain('%');
+    expect(document.querySelector('#ham-target-preview').style.backgroundPosition).toContain('%');
   });
 
   test('playRound plays the round it is given without a session', () => {
@@ -316,11 +316,11 @@ describe('exported helper utilities', () => {
     playRound(round);
     expect(gameMock.createRound).not.toHaveBeenCalled();
     expect(gameMock.startGame).not.toHaveBeenCalled();
-    expect(document.querySelector('#osm-target-preview').style.backgroundPosition)
+    expect(document.querySelector('#ham-target-preview').style.backgroundPosition)
       .toBe(getSpriteBackgroundPosition(5));
 
     jest.advanceTimersByTime(200);
-    const buttons = document.querySelectorAll('.osm-choice-btn');
+    const buttons = document.querySelectorAll('.ham-choice-btn');
     expect(buttons).toHaveLength(5);
     [0, 2, 4].forEach((index) => buttons[index].click());
     expect(gameMock.evaluateSelection).toHaveBeenLastCalledWith(round, [0, 3, 7]);
@@ -329,30 +329,30 @@ describe('exported helper utilities', () => {
   test('stopRound cancels playback and clears the board', () => {
     playRound(gameMock.createRound());
     jest.advanceTimersByTime(40);
-    expect(document.querySelector('#osm-active-sprite').hidden).toBe(false);
+    expect(document.querySelector('#ham-active-sprite').hidden).toBe(false);
 
     stopRound();
-    expect(document.querySelector('#osm-active-sprite').hidden).toBe(true);
+    expect(document.querySelector('#ham-active-sprite').hidden).toBe(true);
     expect(jest.getTimerCount()).toBe(0);
     jest.advanceTimersByTime(200);
-    expect(document.querySelectorAll('.osm-choice-btn')).toHaveLength(0);
+    expect(document.querySelectorAll('.ham-choice-btn')).toHaveLength(0);
   });
 
   test('stopRound ignores choices on buttons still on the board', () => {
     playRound(gameMock.createRound());
     jest.advanceTimersByTime(200);
-    const button = document.querySelector('.osm-choice-btn');
+    const button = document.querySelector('.ham-choice-btn');
 
     stopRound();
     togglePosition(Number(button.dataset.position), button);
-    expect(button.classList.contains('osm-choice-btn--selected')).toBe(false);
+    expect(button.classList.contains('ham-choice-btn--selected')).toBe(false);
   });
 
   test('auto review records correct answers on third selection', async () => {
     await plugin.start();
     jest.advanceTimersByTime(400);
 
-    const buttons = document.querySelectorAll('.osm-choice-btn');
+    const buttons = document.querySelectorAll('.ham-choice-btn');
     buttons[0].click();
     buttons[2].click();
     buttons[4].click();
@@ -364,7 +364,7 @@ describe('exported helper utilities', () => {
     await plugin.start();
     jest.advanceTimersByTime(400);
 
-    const buttons = document.querySelectorAll('.osm-choice-btn');
+    const buttons = document.querySelectorAll('.ham-choice-btn');
     buttons[1].click();
     buttons[2].click();
     buttons[3].click();
@@ -376,7 +376,7 @@ describe('exported helper utilities', () => {
     await plugin.start();
     jest.advanceTimersByTime(400);
 
-    const buttons = document.querySelectorAll('.osm-choice-btn');
+    const buttons = document.querySelectorAll('.ham-choice-btn');
     buttons[1].click();
     buttons[2].click();
     buttons[3].click();
@@ -397,19 +397,19 @@ describe('exported helper utilities', () => {
 
   test('showEndPanel reveals summary values', () => {
     showEndPanel({ score: 9, level: 3 });
-    expect(document.querySelector('#osm-end-panel').hidden).toBe(false);
-    expect(document.activeElement).toBe(document.querySelector('#osm-end-panel h2'));
-    expect(document.querySelector('#osm-final-score').textContent).toBe('9');
-    expect(document.querySelector('#osm-final-level').textContent).toBe('4');
+    expect(document.querySelector('#ham-end-panel').hidden).toBe(false);
+    expect(document.activeElement).toBe(document.querySelector('#ham-end-panel h2'));
+    expect(document.querySelector('#ham-final-score').textContent).toBe('9');
+    expect(document.querySelector('#ham-final-level').textContent).toBe('4');
   });
 
   test('flashBoard timeout callback removes flash classes', () => {
-    const board = document.querySelector('#osm-board');
+    const board = document.querySelector('#ham-board');
     flashBoard('success');
-    expect(board.classList.contains('osm-board--success')).toBe(true);
+    expect(board.classList.contains('ham-board--success')).toBe(true);
 
     jest.runOnlyPendingTimers();
-    expect(board.classList.contains('osm-board--success')).toBe(false);
+    expect(board.classList.contains('ham-board--success')).toBe(false);
   });
 
   test('submitSelection runs reveal and nested next-round callbacks', async () => {
@@ -417,7 +417,7 @@ describe('exported helper utilities', () => {
     jest.advanceTimersByTime(400);
 
     gameMock.createRound.mockClear();
-    const buttons = document.querySelectorAll('.osm-choice-btn');
+    const buttons = document.querySelectorAll('.ham-choice-btn');
     buttons[0].click();
     buttons[2].click();
     buttons[4].click();
@@ -434,10 +434,10 @@ describe('exported helper utilities', () => {
     await loadBestStatsFromProgress();
 
     expect(scoreServiceMock.loadGameScore).toHaveBeenCalledWith('hop-around-memory');
-    expect(document.querySelector('#osm-best-score').textContent).toBe('12');
-    expect(document.querySelector('#osm-best-level').textContent).toBe('5');
-    expect(document.querySelector('#osm-final-best-score').textContent).toBe('12');
-    expect(document.querySelector('#osm-final-best-level').textContent).toBe('5');
+    expect(document.querySelector('#ham-best-score').textContent).toBe('12');
+    expect(document.querySelector('#ham-best-level').textContent).toBe('5');
+    expect(document.querySelector('#ham-final-best-score').textContent).toBe('12');
+    expect(document.querySelector('#ham-final-best-level').textContent).toBe('5');
   });
 
   test('loadBestStatsFromProgress shows defaults for an empty record', async () => {
@@ -445,8 +445,8 @@ describe('exported helper utilities', () => {
 
     await loadBestStatsFromProgress();
 
-    expect(document.querySelector('#osm-best-score').textContent).toBe('0');
-    expect(document.querySelector('#osm-best-level').textContent).toBe('1');
+    expect(document.querySelector('#ham-best-score').textContent).toBe('0');
+    expect(document.querySelector('#ham-best-level').textContent).toBe('1');
   });
 });
 
@@ -478,9 +478,9 @@ describe('plugin contract and lifecycle', () => {
     await plugin.start();
 
     expect(gameMock.startGame).toHaveBeenCalled();
-    expect(container.querySelector('#osm-game-area').hidden).toBe(false);
-    expect(container.querySelector('#osm-instructions').hidden).toBe(true);
-    expect(document.activeElement).toBe(container.querySelector('#osm-board'));
+    expect(container.querySelector('#ham-game-area').hidden).toBe(false);
+    expect(container.querySelector('#ham-instructions').hidden).toBe(true);
+    expect(document.activeElement).toBe(container.querySelector('#ham-board'));
   });
 
   test('start button click is wired to start gameplay', async () => {
@@ -488,11 +488,11 @@ describe('plugin contract and lifecycle', () => {
     plugin.init(container);
     gameMock.startGame.mockClear();
 
-    container.querySelector('#osm-start-btn').click();
+    container.querySelector('#ham-start-btn').click();
     await flushMicrotasks();
 
     expect(gameMock.startGame).toHaveBeenCalled();
-    expect(container.querySelector('#osm-game-area').hidden).toBe(false);
+    expect(container.querySelector('#ham-game-area').hidden).toBe(false);
   });
 
   test('stop returns result and shows end panel', async () => {
@@ -502,7 +502,7 @@ describe('plugin contract and lifecycle', () => {
 
     const result = plugin.stop();
     expect(result.score).toBe(4);
-    expect(container.querySelector('#osm-end-panel').hidden).toBe(false);
+    expect(container.querySelector('#ham-end-panel').hidden).toBe(false);
   });
 
   test('stop saves the session through saveScore', async () => {
@@ -531,8 +531,8 @@ describe('plugin contract and lifecycle', () => {
     await Promise.resolve();
     await Promise.resolve();
 
-    expect(container.querySelector('#osm-final-best-score').textContent).toBe('10');
-    expect(container.querySelector('#osm-final-best-level').textContent).toBe('4');
+    expect(container.querySelector('#ham-final-best-score').textContent).toBe('10');
+    expect(container.querySelector('#ham-final-best-level').textContent).toBe('4');
   });
 
   test('reset returns to pre-game state', async () => {
@@ -541,8 +541,8 @@ describe('plugin contract and lifecycle', () => {
     await plugin.start();
 
     plugin.reset();
-    expect(container.querySelector('#osm-game-area').hidden).toBe(true);
-    expect(container.querySelector('#osm-instructions').hidden).toBe(false);
+    expect(container.querySelector('#ham-game-area').hidden).toBe(true);
+    expect(container.querySelector('#ham-instructions').hidden).toBe(false);
   });
 
   test('play-again and return buttons invoke handlers', async () => {
@@ -556,11 +556,11 @@ describe('plugin contract and lifecycle', () => {
       fired = true;
     }, { once: true });
 
-    container.querySelector('#osm-play-again-btn').click();
+    container.querySelector('#ham-play-again-btn').click();
     await flushMicrotasks();
-    expect(container.querySelector('#osm-game-area').hidden).toBe(false);
+    expect(container.querySelector('#ham-game-area').hidden).toBe(false);
 
-    container.querySelector('#osm-return-btn').click();
+    container.querySelector('#ham-return-btn').click();
     expect(fired).toBe(true);
   });
 
@@ -570,14 +570,14 @@ describe('plugin contract and lifecycle', () => {
     await plugin.start();
 
     jest.advanceTimersByTime(400);
-    const buttons = container.querySelectorAll('.osm-choice-btn');
+    const buttons = container.querySelectorAll('.ham-choice-btn');
     buttons[0].click();
     buttons[2].click();
     buttons[4].click();
     expect(gameMock.recordCorrectRound).toHaveBeenCalled();
 
-    container.querySelector('#osm-stop-btn').click();
-    expect(container.querySelector('#osm-end-panel').hidden).toBe(false);
+    container.querySelector('#ham-stop-btn').click();
+    expect(container.querySelector('#ham-end-panel').hidden).toBe(false);
   });
 
   test('stop keeps the end panel when saveScore resolves null', async () => {
@@ -590,7 +590,7 @@ describe('plugin contract and lifecycle', () => {
     await Promise.resolve();
     await Promise.resolve();
 
-    expect(container.querySelector('#osm-end-panel').hidden).toBe(false);
+    expect(container.querySelector('#ham-end-panel').hidden).toBe(false);
   });
 });
 
@@ -613,8 +613,8 @@ describe('stop with no session running', () => {
     });
     expect(gameMock.stopGame).not.toHaveBeenCalled();
     expect(scoreServiceMock.saveScore).not.toHaveBeenCalled();
-    expect(container.querySelector('#osm-end-panel').hidden).toBe(true);
-    expect(container.querySelector('#osm-instructions').hidden).toBe(false);
+    expect(container.querySelector('#ham-end-panel').hidden).toBe(true);
+    expect(container.querySelector('#ham-instructions').hidden).toBe(false);
   });
 });
 
@@ -626,7 +626,7 @@ describe('Show target image setting', () => {
     jest.useFakeTimers();
     container = buildContainer();
     plugin.init(container);
-    toggle = container.querySelector('#osm-target-toggle');
+    toggle = container.querySelector('#ham-target-toggle');
   });
 
   afterEach(() => {
@@ -644,21 +644,21 @@ describe('Show target image setting', () => {
   test('shows the target image by default', () => {
     startRound();
     expect(toggle.checked).toBe(true);
-    expect(container.querySelector('#osm-target-wrap').hidden).toBe(false);
+    expect(container.querySelector('#ham-target-wrap').hidden).toBe(false);
   });
 
   test('unchecking hides the target image and checking shows it again', () => {
     setToggle(false);
-    expect(container.querySelector('#osm-target-wrap').hidden).toBe(true);
+    expect(container.querySelector('#ham-target-wrap').hidden).toBe(true);
     setToggle(true);
-    expect(container.querySelector('#osm-target-wrap').hidden).toBe(false);
+    expect(container.querySelector('#ham-target-wrap').hidden).toBe(false);
   });
 
   test('a round started with the setting off keeps the target hidden', () => {
     setToggle(false);
     startRound();
-    expect(container.querySelector('#osm-target-wrap').hidden).toBe(true);
-    expect(container.querySelector('#osm-target-toggle-label').hidden).toBe(false);
+    expect(container.querySelector('#ham-target-wrap').hidden).toBe(true);
+    expect(container.querySelector('#ham-target-toggle-label').hidden).toBe(false);
   });
 
   test('does nothing when the elements are missing', () => {
@@ -746,7 +746,7 @@ describe('guided tutorial', () => {
   });
 
   test('replay tutorial button runs the guided tutorial and then starts the game', async () => {
-    container.querySelector('#osm-replay-tutorial-btn').click();
+    container.querySelector('#ham-replay-tutorial-btn').click();
     await flushMicrotasks();
     expect(tutorialServiceMock.runGuidedTutorial).toHaveBeenCalledWith(expect.objectContaining({
       gameId: 'hop-around-memory',
@@ -754,17 +754,17 @@ describe('guided tutorial', () => {
     }));
     expect(tutorialServiceMock.runGuidedTutorialIfNeeded).not.toHaveBeenCalled();
     expect(gameMock.startGame).toHaveBeenCalled();
-    expect(container.querySelector('#osm-game-area').hidden).toBe(false);
+    expect(container.querySelector('#ham-game-area').hidden).toBe(false);
   });
 
   test('does not start the game until the tutorial completes', async () => {
     const { options } = await startPendingTutorial();
     expect(gameMock.startGame).not.toHaveBeenCalled();
-    expect(container.querySelector('#osm-game-area').hidden).toBe(true);
+    expect(container.querySelector('#ham-game-area').hidden).toBe(true);
 
     options.onComplete();
     expect(gameMock.startGame).toHaveBeenCalled();
-    expect(container.querySelector('#osm-game-area').hidden).toBe(false);
+    expect(container.querySelector('#ham-game-area').hidden).toBe(false);
     expect(gameMock.createRound).toHaveBeenCalled();
   });
 });
@@ -816,24 +816,24 @@ describe('practice round', () => {
   const endPlayback = () => jest.advanceTimersByTime(200);
 
   /** @param {number} position */
-  const spot = (position) => container.querySelector(`.osm-choice-btn[data-position="${position}"]`);
+  const spot = (position) => container.querySelector(`.ham-choice-btn[data-position="${position}"]`);
 
   test('plays the practice round without starting a session', () => {
     const { context } = playPractice();
 
-    expect(container.querySelector('#osm-instructions').hidden).toBe(true);
-    expect(container.querySelector('#osm-game-area').hidden).toBe(false);
-    expect(container.querySelector('#osm-board').scrollIntoView)
+    expect(container.querySelector('#ham-instructions').hidden).toBe(true);
+    expect(container.querySelector('#ham-game-area').hidden).toBe(false);
+    expect(container.querySelector('#ham-board').scrollIntoView)
       .toHaveBeenCalledWith({ block: 'nearest' });
     expect(gameMock.createPracticeRound).toHaveBeenCalled();
     expect(gameMock.createRound).not.toHaveBeenCalled();
     expect(gameMock.startGame).not.toHaveBeenCalled();
-    expect(container.querySelector('#osm-target-preview').style.backgroundPosition)
+    expect(container.querySelector('#ham-target-preview').style.backgroundPosition)
       .toBe(getSpriteBackgroundPosition(6));
     expect(context.setInstructions).toHaveBeenCalledWith(PRACTICE_TEXT.watch);
 
     endPlayback();
-    expect(container.querySelectorAll('.osm-choice-btn')).toHaveLength(5);
+    expect(container.querySelectorAll('.ham-choice-btn')).toHaveLength(5);
   });
 
   test('a guided round rings each target spot in turn without scoring', () => {
@@ -873,7 +873,7 @@ describe('practice round', () => {
       gameMock.createPracticeRound.mock.results[0].value, [4, 1, 5],
     );
     expect(context.hideMarker).toHaveBeenCalled();
-    expect(container.querySelector('#osm-feedback').textContent)
+    expect(container.querySelector('#ham-feedback').textContent)
       .toBe(PRACTICE_TEXT.result(true));
     expect(audioServiceMock.playFeedbackSound).toHaveBeenCalledWith(true);
     expect(gameMock.recordCorrectRound).not.toHaveBeenCalled();
@@ -881,7 +881,7 @@ describe('practice round', () => {
 
     // The rabbits stay in their spots, and no next round starts.
     jest.advanceTimersByTime(5000);
-    expect(container.querySelectorAll('.osm-reveal-sprite')).toHaveLength(5);
+    expect(container.querySelectorAll('.ham-reveal-sprite')).toHaveLength(5);
     expect(gameMock.createRound).not.toHaveBeenCalled();
   });
 
@@ -893,23 +893,23 @@ describe('practice round', () => {
     await expect(done).resolves.toEqual({
       correct: false, feedback: PRACTICE_TEXT.result(false),
     });
-    expect(container.querySelectorAll('.osm-reveal-sprite')).toHaveLength(5);
-    expect(container.querySelector('#osm-board').classList.contains('osm-board--failure'))
+    expect(container.querySelectorAll('.ham-reveal-sprite')).toHaveLength(5);
+    expect(container.querySelector('#ham-board').classList.contains('ham-board--failure'))
       .toBe(true);
     expect(audioServiceMock.playFeedbackSound).toHaveBeenCalledWith(false);
-    expect(container.querySelector('#osm-feedback').textContent)
+    expect(container.querySelector('#ham-feedback').textContent)
       .not.toBe(PRACTICE_TEXT.result(false));
     expect(gameMock.recordIncorrectRound).not.toHaveBeenCalled();
   });
 
   test('shows the target and hides the setting even when the setting is off', () => {
-    const toggle = container.querySelector('#osm-target-toggle');
+    const toggle = container.querySelector('#ham-target-toggle');
     toggle.checked = false;
     toggle.dispatchEvent(new Event('change'));
 
     playPractice();
-    expect(container.querySelector('#osm-target-wrap').hidden).toBe(false);
-    expect(container.querySelector('#osm-target-toggle-label').hidden).toBe(true);
+    expect(container.querySelector('#ham-target-wrap').hidden).toBe(false);
+    expect(container.querySelector('#ham-target-toggle-label').hidden).toBe(true);
   });
 
   test('an unguided round only prompts for the answer', () => {
@@ -925,21 +925,21 @@ describe('practice round', () => {
     pending.controller.abort();
     expect(jest.getTimerCount()).toBe(0);
     endPlayback();
-    expect(container.querySelectorAll('.osm-choice-btn')).toHaveLength(0);
+    expect(container.querySelectorAll('.ham-choice-btn')).toHaveLength(0);
   });
 
   test('End Game during practice cancels the tutorial and returns to the welcome panel',
     async () => {
       playPractice();
-      container.querySelector('#osm-stop-btn').click();
+      container.querySelector('#ham-stop-btn').click();
       await flushMicrotasks();
 
       expect(pending.run.cancel).toHaveBeenCalled();
       expect(gameMock.stopGame).not.toHaveBeenCalled();
       expect(scoreServiceMock.saveScore).not.toHaveBeenCalled();
-      expect(container.querySelector('#osm-instructions').hidden).toBe(false);
-      expect(container.querySelector('#osm-game-area').hidden).toBe(true);
-      expect(container.querySelector('#osm-end-panel').hidden).toBe(true);
+      expect(container.querySelector('#ham-instructions').hidden).toBe(false);
+      expect(container.querySelector('#ham-game-area').hidden).toBe(true);
+      expect(container.querySelector('#ham-end-panel').hidden).toBe(true);
     });
 });
 
@@ -984,15 +984,15 @@ describe('interface.html live regions', () => {
   test('session timer is not inside a live region', () => {
     document.body.innerHTML = html;
 
-    expect(document.querySelector('#osm-session-timer').closest('[aria-live]')).toBeNull();
-    expect(document.querySelector('#osm-score').closest('[aria-live]')).not.toBeNull();
-    expect(document.querySelector('#osm-level').closest('[aria-live]')).not.toBeNull();
+    expect(document.querySelector('#ham-session-timer').closest('[aria-live]')).toBeNull();
+    expect(document.querySelector('#ham-score').closest('[aria-live]')).not.toBeNull();
+    expect(document.querySelector('#ham-level').closest('[aria-live]')).not.toBeNull();
   });
 
   test('the Show target image checkbox is labeled and checked by default', () => {
     document.body.innerHTML = html;
 
-    const toggle = document.querySelector('#osm-target-toggle');
+    const toggle = document.querySelector('#ham-target-toggle');
     expect(toggle.type).toBe('checkbox');
     expect(toggle.checked).toBe(true);
     expect(toggle.labels[0].textContent.trim()).toBe('Show target image');
@@ -1007,7 +1007,7 @@ describe('saved settings', () => {
 
     plugin.init(container, { settings: { showTargetImage: false }, saveSettings });
 
-    const toggle = container.querySelector('#osm-target-toggle');
+    const toggle = container.querySelector('#ham-target-toggle');
     expect(toggle.checked).toBe(false);
     toggle.click();
     expect(saveSettings).toHaveBeenCalledWith({ showTargetImage: true });

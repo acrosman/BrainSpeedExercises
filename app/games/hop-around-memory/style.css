@@ -1,20 +1,20 @@
 /* ── Hop Around Memory ───────────────────────────────────────────────────── */
 /*
- * All selectors are prefixed with .hop-around-memory or .osm- to avoid collisions.
+ * All selectors are prefixed with .hop-around-memory or .ham- to avoid collisions.
  * Shared panel and button styles (.game-welcome, .game-end-panel, .game-results,
  * .game-btn) come from app/style.css — they are NOT duplicated here.
  * CSS custom properties are defined in app/styles/variables.css.
  *
- * Local aliases of the shared tokens (the board's own edge is --stim-osm-board-border):
- *   --osm-accent      selected choice fill (--btn-primary-bg)
- *   --osm-accent-dark hover border and selected choice border (--btn-primary-hover)
- *   --osm-border      choice-button border (--border-strong, a 3:1 control boundary)
+ * Local aliases of the shared tokens (the board's own edge is --stim-ham-board-border):
+ *   --ham-accent      selected choice fill (--btn-primary-bg)
+ *   --ham-accent-dark hover border and selected choice border (--btn-primary-hover)
+ *   --ham-border      choice-button border (--border-strong, a 3:1 control boundary)
  */
 
 .hop-around-memory {
-  --osm-accent:      var(--btn-primary-bg);
-  --osm-accent-dark: var(--btn-primary-hover);
-  --osm-border:      var(--border-strong);
+  --ham-accent:      var(--btn-primary-bg);
+  --ham-accent-dark: var(--btn-primary-hover);
+  --ham-border:      var(--border-strong);
   color: var(--text-base);
   background: var(--bg-body);
   border-radius: var(--radius-xl);
@@ -22,19 +22,19 @@
 }
 
 /* ── Panel wrapper ────────────────────────────────────────────────────────── */
-/* .osm-panel is used alongside .game-welcome / .game-end-panel, which style   */
+/* .ham-panel is used alongside .game-welcome / .game-end-panel, which style   */
 /* it; it has no rules of its own.                                              */
 
 /* ── Stats bar ────────────────────────────────────────────────────────────── */
 /* Drawn by the shared .game-hud classes; only its spacing is set here.        */
 
-.osm-stats {
+.ham-stats {
   margin: 0.75rem 0;
 }
 
 /* ── Target sprite display ───────────────────────────────────────────────── */
 
-.osm-target-wrap {
+.ham-target-wrap {
   display: flex;
   align-items: center;
   gap: 0.75rem;
@@ -43,12 +43,12 @@
 
 /* ── Game board ──────────────────────────────────────────────────────────── */
 
-.osm-board {
+.ham-board {
   position: relative;
   width: min(94vw, 600px);
   height: min(94vw, 600px);
   margin: 0 auto;
-  border: 2px solid var(--stim-osm-board-border);
+  border: 2px solid var(--stim-ham-board-border);
   border-radius: 50%;
   background: var(--stim-white);
 }
@@ -56,14 +56,14 @@
 /* During tutorial practice the coach banner sits above the game. Shrink the board so the
    whole circle stays on screen during playback. Sprites and choices are placed in percent,
    so they scale with it. */
-.tutorial-coach ~ .hop-around-memory .osm-board {
+.tutorial-coach ~ .hop-around-memory .ham-board {
   width: min(94vw, 600px, max(320px, calc(100vh - 500px)));
   height: min(94vw, 600px, max(320px, calc(100vh - 500px)));
 }
 
 /* ── Sprites ─────────────────────────────────────────────────────────────── */
 
-.osm-sprite {
+.ham-sprite {
   width: 96px;
   height: 96px;
   background-image: url('./images/sprites.png');
@@ -71,50 +71,50 @@
   background-size: 400% 200%;
 }
 
-.osm-active-sprite {
+.ham-active-sprite {
   position: absolute;
   transform: translate(-50%, -50%);
 }
 
-.osm-reveal-sprite {
+.ham-reveal-sprite {
   position: absolute;
   transform: translate(-50%, -50%);
 }
 
 /* ── Choice buttons ──────────────────────────────────────────────────────── */
 
-.osm-choice-btn {
+.ham-choice-btn {
   position: absolute;
   transform: translate(-50%, -50%);
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  border: 2px solid var(--osm-border);
+  border: 2px solid var(--ham-border);
   background: var(--bg-card);
   cursor: pointer;
 }
 
-.osm-choice-btn:hover {
-  border-color: var(--osm-accent-dark);
+.ham-choice-btn:hover {
+  border-color: var(--ham-accent-dark);
 }
 
-.osm-choice-btn:focus-visible,
-.osm-btn:focus-visible {
+.ham-choice-btn:focus-visible,
+.ham-btn:focus-visible {
   outline: 3px solid var(--focus-ring);
   outline-offset: 2px;
 }
 
-.osm-choice-btn--selected {
-  background: var(--osm-accent);
-  border-color: var(--osm-accent-dark);
+.ham-choice-btn--selected {
+  background: var(--ham-accent);
+  border-color: var(--ham-accent-dark);
 }
 
 /* ── Controls ────────────────────────────────────────────────────────────── */
 /* Shared .game-btn classes handle start/stop/play-again buttons;              */
-/* .osm-controls is only a flex layout wrapper.                                 */
+/* .ham-controls is only a flex layout wrapper.                                 */
 
-.osm-controls,
-.osm-end-actions {
+.ham-controls,
+.ham-end-actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -123,7 +123,7 @@
 }
 
 /* "Show target image" setting; the checkbox takes the primary forest color. */
-.osm-toggle {
+.ham-toggle {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
@@ -131,17 +131,17 @@
   font-weight: 600;
 }
 
-.osm-toggle input {
+.ham-toggle input {
   accent-color: var(--btn-primary-bg);
 }
 
 /* ── Board state feedback ────────────────────────────────────────────────── */
 
-.osm-board--success {
+.ham-board--success {
   box-shadow: 0 0 0 6px var(--feedback-correct-border);
 }
 
-.osm-board--failure {
+.ham-board--failure {
   box-shadow: 0 0 0 6px var(--feedback-wrong-border);
 }
 
@@ -149,31 +149,31 @@
 /* Content shown inside the shared tutorial overlay. Highlight boxes on the      */
 /* screenshot are positioned as percentages of tutorialScreenshot.png.           */
 
-.osm-tutorial-figure {
+.ham-tutorial-figure {
   margin: 0.75rem 0 0;
 }
 
-.osm-tutorial-image-wrap {
+.ham-tutorial-image-wrap {
   position: relative;
   max-width: 340px;
   margin: 0 auto;
 }
 
-.osm-tutorial-image {
+.ham-tutorial-image {
   display: block;
   width: 100%;
   border-radius: var(--radius-lg);
   border: 1px solid var(--border-color);
 }
 
-.osm-tutorial-caption {
+.ham-tutorial-caption {
   margin-top: 0.5rem;
   font-size: 0.9rem;
 }
 
 /* Each modifier sets only its position and `color` (a --callout-N token); the border and tint
    derive from it. The shared .tutorial-callout class adds the white halo. */
-.osm-tutorial-highlight {
+.ham-tutorial-highlight {
   position: absolute;
   border-radius: 8px;
   border: 3px solid currentColor;
@@ -182,7 +182,7 @@
   z-index: 1;
 }
 
-.osm-tutorial-highlight--stats {
+.ham-tutorial-highlight--stats {
   left: 0%;
   top: 0%;
   width: 100%;
@@ -190,7 +190,7 @@
   color: var(--callout-1);
 }
 
-.osm-tutorial-highlight--target {
+.ham-tutorial-highlight--target {
   left: 0%;
   top: 7.2%;
   width: 19.9%;
@@ -198,7 +198,7 @@
   color: var(--callout-4);
 }
 
-.osm-tutorial-highlight--board {
+.ham-tutorial-highlight--board {
   left: 21.6%;
   top: 17.1%;
   width: 56.7%;
@@ -206,7 +206,7 @@
   color: var(--callout-2);
 }
 
-.osm-tutorial-highlight--trend {
+.ham-tutorial-highlight--trend {
   left: 0%;
   top: 73.3%;
   width: 100%;
@@ -215,7 +215,7 @@
 }
 
 /* The whole sprite sheet on the "What to Look For" step. */
-.osm-tutorial-rabbits {
+.ham-tutorial-rabbits {
   display: block;
   width: 100%;
   max-width: 420px;
@@ -227,12 +227,12 @@
 /* ── Responsive ──────────────────────────────────────────────────────────── */
 
 @media (max-width: 520px) {
-  .osm-sprite {
+  .ham-sprite {
     width: 78px;
     height: 78px;
   }
 
-  .osm-choice-btn {
+  .ham-choice-btn {
     width: 34px;
     height: 34px;
   }

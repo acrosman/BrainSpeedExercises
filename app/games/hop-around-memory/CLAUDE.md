@@ -4,22 +4,23 @@ A task that trains memory for spatial sequences. Sprites flash one at a time at 
 a circle. One target sprite appears exactly 3 times, and distractor sprites appear once or twice
 each. The player then selects the 3 positions where the target appeared.
 
-CSS classes and element IDs use the `osm-` prefix, from the game's original name, Orbit Sprite
-Memory. The root class is `.hop-around-memory`. Data saved under the original ID is carried over
-by `renamedGames.js` (see "Renaming a game" in [../CLAUDE.md](../CLAUDE.md)).
+CSS classes and element IDs use the `ham-` prefix. The root class is `.hop-around-memory`.
+
+This game used to be Orbit Sprite Memory (`orbit-sprite-memory`). Data saved under that ID is
+carried over by `renamedGames.js` (see "Renaming a game" in [../CLAUDE.md](../CLAUDE.md)).
 
 ## Screen and stimulus surfaces
 
-The stats row uses the shared `.game-hud` classes next to `.osm-stats` and `.osm-stats-live`
-(see [../CLAUDE.md](../CLAUDE.md)). The local `--osm-accent`, `--osm-accent-dark`, and
-`--osm-border` alias `--btn-primary-bg`, `--btn-primary-hover`, and `--border-strong`, so a
+The stats row uses the shared `.game-hud` classes next to `.ham-stats` and `.ham-stats-live`
+(see [../CLAUDE.md](../CLAUDE.md)). The local `--ham-accent`, `--ham-accent-dark`, and
+`--ham-border` alias `--btn-primary-bg`, `--btn-primary-hover`, and `--border-strong`, so a
 chosen answer circle fills forest. The success and failure rings around the board are
 `--feedback-correct-border` and `--feedback-wrong-border`.
 
 Stimulus surfaces keep their own colors and never take theme tokens:
 
-- `.osm-board`: the `--stim-white` circle and its `--stim-osm-board-border` edge.
-- `.osm-sprite`: the rabbits cut from `images/sprites.png`, including the target preview.
+- `.ham-board`: the `--stim-white` circle and its `--stim-ham-board-border` edge.
+- `.ham-sprite`: the rabbits cut from `images/sprites.png`, including the target preview.
 
 ## Round generation (`game.js`)
 
@@ -54,12 +55,12 @@ sheet layout, update those constants and `TOTAL_SPRITES` together.
   position is chosen, and the player cannot select more than 3.
 - After each answer, `showRoundReveal` shows all positions for `REVEAL_ALL_MS` (700), and the
   next round starts after `NEXT_ROUND_DELAY_MS` (900).
-- The "Show target image" checkbox (`#osm-target-toggle`, next to End Game, checked by
-  default) hides the target row (`#osm-target-wrap`) to make play harder.
+- The "Show target image" checkbox (`#ham-target-toggle`, next to End Game, checked by
+  default) hides the target row (`#ham-target-wrap`) to make play harder.
   `updateTargetVisibility()` applies it on `change` and in `playRound`. A practice round
   always shows the target, because the tutorial's coaching points to it, and hides the
   checkbox. It is saved as the `showTargetImage` setting.
-- A session starts with focus on the board (`#osm-board`, `tabindex="-1"`).
+- A session starts with focus on the board (`#ham-board`, `tabindex="-1"`).
   `clearChoiceButtons()` removes the buttons inside `keepFocusInside`, so a removed button
   passes focus to the board.
 

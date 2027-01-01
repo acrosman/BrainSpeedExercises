@@ -160,7 +160,7 @@
   --stim-mask-border:       #212529;  /* Field of View mask frame                            */
   --stim-surface:           #f1f3f5;  /* Otter Stop stimulus panel                           */
   --stim-frame:             #c0c8d4;  /* Otter Stop stimulus frame                           */
-  --stim-osm-board-border:  #ccd8df;  /* Hop Around Memory board edge                        */
+  --stim-ham-board-border:  #ccd8df;  /* Hop Around Memory board edge                        */
   --stim-arena-border:      #dee2e6;  /* Object Track arena frame                            */
   --stim-flash-correct:     #28a745;  /* Fast Piggie correct flash                           */
   --stim-flash-wrong:       #dc3545;  /* Fast Piggie wrong flash                             */

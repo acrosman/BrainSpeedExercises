@@ -1,7 +1,7 @@
-<section class="hop-around-memory" aria-labelledby="osm-title">
-  <h2 id="osm-title">Hop Around Memory</h2>
+<section class="hop-around-memory" aria-labelledby="ham-title">
+  <h2 id="ham-title">Hop Around Memory</h2>
 
-  <div id="osm-instructions" class="osm-panel game-welcome">
+  <div id="ham-instructions" class="ham-panel game-welcome">
     <h3>How to Play</h3>
     <p>
       A series of rabbit images will appear around the circular game play area. One image is the <strong>target</strong>
@@ -22,90 +22,90 @@
       before playing.
       Stop and seek professional advice if you notice anything that could indicate a problem.
     </p>
-    <div class="osm-controls">
-      <button id="osm-start-btn" type="button" class="game-btn game-btn--primary">Start Game</button>
-      <button id="osm-replay-tutorial-btn" type="button" class="game-btn game-btn--secondary">
+    <div class="ham-controls">
+      <button id="ham-start-btn" type="button" class="game-btn game-btn--primary">Start Game</button>
+      <button id="ham-replay-tutorial-btn" type="button" class="game-btn game-btn--secondary">
         Replay Tutorial
       </button>
     </div>
   </div>
 
-  <div id="osm-game-area" hidden>
+  <div id="ham-game-area" hidden>
     <!-- Only per-trial stats sit in the live region; the session timer stays
          outside it so screen readers are not interrupted every second. -->
-    <div class="osm-stats game-hud">
-      <div class="osm-stats-live game-hud__live" aria-live="polite" aria-atomic="true">
-        <span class="game-hud__stat">Level: <strong id="osm-level">1</strong></span>
-        <span class="game-hud__stat">Score: <strong id="osm-score">0</strong></span>
-        <span class="game-hud__stat">Streak: <strong id="osm-streak">0</strong> / 3</span>
-        <span class="game-hud__stat">Display Time: <strong id="osm-display-time">1100</strong> ms</span>
-        <span class="game-hud__stat">Best Level: <strong id="osm-best-level">1</strong></span>
-        <span class="game-hud__stat">Best Score: <strong id="osm-best-score">0</strong></span>
+    <div class="ham-stats game-hud">
+      <div class="ham-stats-live game-hud__live" aria-live="polite" aria-atomic="true">
+        <span class="game-hud__stat">Level: <strong id="ham-level">1</strong></span>
+        <span class="game-hud__stat">Score: <strong id="ham-score">0</strong></span>
+        <span class="game-hud__stat">Streak: <strong id="ham-streak">0</strong> / 3</span>
+        <span class="game-hud__stat">Display Time: <strong id="ham-display-time">1100</strong> ms</span>
+        <span class="game-hud__stat">Best Level: <strong id="ham-best-level">1</strong></span>
+        <span class="game-hud__stat">Best Score: <strong id="ham-best-score">0</strong></span>
       </div>
-      <span class="game-hud__stat">Session: <strong id="osm-session-timer">00:00</strong></span>
+      <span class="game-hud__stat">Session: <strong id="ham-session-timer">00:00</strong></span>
     </div>
 
-    <div id="osm-target-wrap" class="osm-target-wrap">
+    <div id="ham-target-wrap" class="ham-target-wrap">
       <span>Target image:</span>
-      <div id="osm-target-preview" class="osm-sprite" aria-hidden="true"></div>
+      <div id="ham-target-preview" class="ham-sprite" aria-hidden="true"></div>
     </div>
 
-    <div id="osm-board" class="osm-board" role="group" aria-label="Circle memory board" tabindex="-1">
-      <div id="osm-active-sprite" class="osm-sprite osm-active-sprite" hidden aria-hidden="true"></div>
-      <div id="osm-feedback" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+    <div id="ham-board" class="ham-board" role="group" aria-label="Circle memory board" tabindex="-1">
+      <div id="ham-active-sprite" class="ham-sprite ham-active-sprite" hidden aria-hidden="true"></div>
+      <div id="ham-feedback" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
     </div>
 
-    <div class="osm-controls">
-      <button id="osm-stop-btn" type="button" class="game-btn game-btn--secondary">End Game</button>
-      <label id="osm-target-toggle-label" class="osm-toggle" for="osm-target-toggle">
-        <input id="osm-target-toggle" type="checkbox" checked>
+    <div class="ham-controls">
+      <button id="ham-stop-btn" type="button" class="game-btn game-btn--secondary">End Game</button>
+      <label id="ham-target-toggle-label" class="ham-toggle" for="ham-target-toggle">
+        <input id="ham-target-toggle" type="checkbox" checked>
         Show target image
       </label>
     </div>
 
     <!-- Speed trend chart -->
-    <section class="game-trend" aria-labelledby="osm-trend-title">
-      <h4 id="osm-trend-title">Level Trend</h4>
-      <svg id="osm-trend-chart" class="game-trend__chart" viewBox="0 0 300 120" role="img"
+    <section class="game-trend" aria-labelledby="ham-trend-title">
+      <h4 id="ham-trend-title">Level Trend</h4>
+      <svg id="ham-trend-chart" class="game-trend__chart" viewBox="0 0 300 120" role="img"
         aria-label="Level over recent rounds">
-        <polyline id="osm-trend-line" fill="none" stroke="currentColor" stroke-width="2" points=""></polyline>
-        <path id="osm-trend-max" class="game-trend__max" fill="none" stroke="currentColor"
+        <polyline id="ham-trend-line" fill="none" stroke="currentColor" stroke-width="2" points=""></polyline>
+        <path id="ham-trend-max" class="game-trend__max" fill="none" stroke="currentColor"
           stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d=""></path>
       </svg>
-      <p id="osm-trend-empty" class="game-trend__empty">Complete a round to populate chart.</p>
+      <p id="ham-trend-empty" class="game-trend__empty">Complete a round to populate chart.</p>
       <p class="game-trend__meta">
-        Latest level: <strong id="osm-trend-latest">--</strong>
+        Latest level: <strong id="ham-trend-latest">--</strong>
       </p>
     </section>
   </div>
 
-  <div id="osm-end-panel" class="osm-panel game-end-panel" hidden>
+  <div id="ham-end-panel" class="ham-panel game-end-panel" hidden>
     <h2>Session Ended</h2>
 
     <dl class="game-results">
       <div class="game-results__row">
         <dt class="game-results__label">Score</dt>
-        <dd class="game-results__value" id="osm-final-score">0</dd>
+        <dd class="game-results__value" id="ham-final-score">0</dd>
       </div>
       <div class="game-results__row">
         <dt class="game-results__label">Highest Level Reached</dt>
-        <dd class="game-results__value" id="osm-final-level">1</dd>
+        <dd class="game-results__value" id="ham-final-level">1</dd>
       </div>
       <div class="game-results__row">
         <dt class="game-results__label">All-Time Best Level</dt>
-        <dd class="game-results__value" id="osm-final-best-level">1</dd>
+        <dd class="game-results__value" id="ham-final-best-level">1</dd>
       </div>
       <div class="game-results__row">
         <dt class="game-results__label">All-Time Best Score</dt>
-        <dd class="game-results__value" id="osm-final-best-score">0</dd>
+        <dd class="game-results__value" id="ham-final-best-score">0</dd>
       </div>
     </dl>
 
-    <div class="osm-end-actions game-end-panel__actions">
-      <button id="osm-play-again-btn" type="button" class="game-btn game-btn--primary">
+    <div class="ham-end-actions game-end-panel__actions">
+      <button id="ham-play-again-btn" type="button" class="game-btn game-btn--primary">
         Play Again
       </button>
-      <button id="osm-return-btn" type="button" class="game-btn game-btn--secondary">
+      <button id="ham-return-btn" type="button" class="game-btn game-btn--secondary">
         Return to Menu
       </button>
     </div>

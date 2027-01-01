@@ -141,12 +141,12 @@ let _currentRound = null;
  */
 export function flashBoard(type) {
   if (!_boardEl) return;
-  _boardEl.classList.remove('osm-board--success', 'osm-board--failure');
+  _boardEl.classList.remove('ham-board--success', 'ham-board--failure');
   // Restart animation when reusing the same class.
   void _boardEl.offsetWidth;
-  _boardEl.classList.add(type === 'success' ? 'osm-board--success' : 'osm-board--failure');
+  _boardEl.classList.add(type === 'success' ? 'ham-board--success' : 'ham-board--failure');
   _timers.push(gameClock.startTimeout(() => {
-    if (_boardEl) _boardEl.classList.remove('osm-board--success', 'osm-board--failure');
+    if (_boardEl) _boardEl.classList.remove('ham-board--success', 'ham-board--failure');
   }, 320));
 }
 
@@ -155,7 +155,7 @@ export function flashBoard(type) {
  */
 export function resetBoardVisualState() {
   if (!_boardEl) return;
-  _boardEl.classList.remove('osm-board--success', 'osm-board--failure');
+  _boardEl.classList.remove('ham-board--success', 'ham-board--failure');
 }
 
 /**
@@ -275,7 +275,7 @@ export function clearChoiceButtons() {
   if (!_boardEl) return;
   // Keep focus on the board if one of the removed buttons had it.
   keepFocusInside(_boardEl, () => {
-    _boardEl.querySelectorAll('.osm-choice-btn').forEach((choice) => choice.remove());
+    _boardEl.querySelectorAll('.ham-choice-btn').forEach((choice) => choice.remove());
   });
 }
 
@@ -284,7 +284,7 @@ export function clearChoiceButtons() {
  */
 export function clearRevealSprites() {
   if (!_boardEl) return;
-  const reveals = _boardEl.querySelectorAll('.osm-reveal-sprite');
+  const reveals = _boardEl.querySelectorAll('.ham-reveal-sprite');
   reveals.forEach((node) => node.remove());
 }
 
@@ -296,7 +296,7 @@ export function clearRevealSprites() {
  */
 export function getPositionButton(positionIndex) {
   return _boardEl
-    ? _boardEl.querySelector(`.osm-choice-btn[data-position="${positionIndex}"]`)
+    ? _boardEl.querySelector(`.ham-choice-btn[data-position="${positionIndex}"]`)
     : null;
 }
 
@@ -316,7 +316,7 @@ export function renderChoiceButtons(round) {
     const coords = getCircleCoordinates(positionIndex, totalPositions);
     const button = document.createElement('button');
     button.type = 'button';
-    button.className = 'osm-choice-btn';
+    button.className = 'ham-choice-btn';
     button.setAttribute('aria-label', `Position ${positionIndex + 1}`);
     button.dataset.position = String(positionIndex);
     button.style.left = `${coords.left}%`;
@@ -337,10 +337,10 @@ export function togglePosition(positionIndex, buttonEl) {
 
   if (_selectedPositions.has(positionIndex)) {
     _selectedPositions.delete(positionIndex);
-    buttonEl.classList.remove('osm-choice-btn--selected');
+    buttonEl.classList.remove('ham-choice-btn--selected');
   } else if (_selectedPositions.size < game.PRIMARY_SHOW_COUNT) {
     _selectedPositions.add(positionIndex);
-    buttonEl.classList.add('osm-choice-btn--selected');
+    buttonEl.classList.add('ham-choice-btn--selected');
   }
 
   if (_selectedPositions.size === game.PRIMARY_SHOW_COUNT) {
@@ -373,7 +373,7 @@ export function showRoundReveal(round) {
     if (typeof spriteId !== 'number') return;
     const coords = getCircleCoordinates(positionIndex, totalPositions);
     const sprite = document.createElement('div');
-    sprite.className = 'osm-sprite osm-reveal-sprite';
+    sprite.className = 'ham-sprite ham-reveal-sprite';
     sprite.setAttribute('aria-hidden', 'true');
     sprite.style.left = `${coords.left}%`;
     sprite.style.top = `${coords.top}%`;
@@ -560,36 +560,36 @@ function init(gameContainer, context) {
 
   if (!_container) return;
 
-  _instructionsEl = _container.querySelector('#osm-instructions');
-  _gameAreaEl = _container.querySelector('#osm-game-area');
-  _endPanelEl = _container.querySelector('#osm-end-panel');
-  _startBtn = _container.querySelector('#osm-start-btn');
-  _replayTutorialBtn = _container.querySelector('#osm-replay-tutorial-btn');
-  _stopBtn = _container.querySelector('#osm-stop-btn');
-  _playAgainBtn = _container.querySelector('#osm-play-again-btn');
-  _returnBtn = _container.querySelector('#osm-return-btn');
-  _boardEl = _container.querySelector('#osm-board');
-  _activeSpriteEl = _container.querySelector('#osm-active-sprite');
-  _targetPreviewEl = _container.querySelector('#osm-target-preview');
-  _targetWrapEl = _container.querySelector('#osm-target-wrap');
-  _targetToggleEl = _container.querySelector('#osm-target-toggle');
-  _targetToggleLabelEl = _container.querySelector('#osm-target-toggle-label');
-  _scoreEl = _container.querySelector('#osm-score');
-  _levelEl = _container.querySelector('#osm-level');
-  _streakEl = _container.querySelector('#osm-streak');
-  _displayTimeEl = _container.querySelector('#osm-display-time');
-  _bestLevelEl = _container.querySelector('#osm-best-level');
-  _bestScoreEl = _container.querySelector('#osm-best-score');
-  _feedbackEl = _container.querySelector('#osm-feedback');
-  _finalScoreEl = _container.querySelector('#osm-final-score');
-  _finalLevelEl = _container.querySelector('#osm-final-level');
-  _finalBestLevelEl = _container.querySelector('#osm-final-best-level');
-  _finalBestScoreEl = _container.querySelector('#osm-final-best-score');
-  _sessionTimerEl = _container.querySelector('#osm-session-timer');
-  _trendLineEl = _container.querySelector('#osm-trend-line');
-  _trendMaxLineEl = _container.querySelector('#osm-trend-max');
-  _trendEmptyEl = _container.querySelector('#osm-trend-empty');
-  _trendLatestEl = _container.querySelector('#osm-trend-latest');
+  _instructionsEl = _container.querySelector('#ham-instructions');
+  _gameAreaEl = _container.querySelector('#ham-game-area');
+  _endPanelEl = _container.querySelector('#ham-end-panel');
+  _startBtn = _container.querySelector('#ham-start-btn');
+  _replayTutorialBtn = _container.querySelector('#ham-replay-tutorial-btn');
+  _stopBtn = _container.querySelector('#ham-stop-btn');
+  _playAgainBtn = _container.querySelector('#ham-play-again-btn');
+  _returnBtn = _container.querySelector('#ham-return-btn');
+  _boardEl = _container.querySelector('#ham-board');
+  _activeSpriteEl = _container.querySelector('#ham-active-sprite');
+  _targetPreviewEl = _container.querySelector('#ham-target-preview');
+  _targetWrapEl = _container.querySelector('#ham-target-wrap');
+  _targetToggleEl = _container.querySelector('#ham-target-toggle');
+  _targetToggleLabelEl = _container.querySelector('#ham-target-toggle-label');
+  _scoreEl = _container.querySelector('#ham-score');
+  _levelEl = _container.querySelector('#ham-level');
+  _streakEl = _container.querySelector('#ham-streak');
+  _displayTimeEl = _container.querySelector('#ham-display-time');
+  _bestLevelEl = _container.querySelector('#ham-best-level');
+  _bestScoreEl = _container.querySelector('#ham-best-score');
+  _feedbackEl = _container.querySelector('#ham-feedback');
+  _finalScoreEl = _container.querySelector('#ham-final-score');
+  _finalLevelEl = _container.querySelector('#ham-final-level');
+  _finalBestLevelEl = _container.querySelector('#ham-final-best-level');
+  _finalBestScoreEl = _container.querySelector('#ham-final-best-score');
+  _sessionTimerEl = _container.querySelector('#ham-session-timer');
+  _trendLineEl = _container.querySelector('#ham-trend-line');
+  _trendMaxLineEl = _container.querySelector('#ham-trend-max');
+  _trendEmptyEl = _container.querySelector('#ham-trend-empty');
+  _trendLatestEl = _container.querySelector('#ham-trend-latest');
 
   if (_startBtn) _startBtn.addEventListener('click', () => { void start(); });
   // Replay always shows the tutorial, then starts a session.

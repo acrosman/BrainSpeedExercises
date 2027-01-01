@@ -9,7 +9,7 @@ what is specific to Hop Around Memory.
   guided text names the ringed spot by its accessible name ("Position 3"), because the marker
   is `aria-hidden`.
 - The screenshot slide highlights regions of `../images/tutorialScreenshot.png` with the
-  percentage-positioned `.osm-tutorial-highlight--*` boxes in `../style.css`: `--stats` (blue,
+  percentage-positioned `.ham-tutorial-highlight--*` boxes in `../style.css`: `--stats` (blue,
   `--callout-1`), `--target` (purple, `--callout-4`, the target label and sprite), `--board`
   (green, `--callout-2`), and `--trend` (orange, `--callout-3`, the End Game row and the trend
   chart together), each with the shared `.tutorial-callout` halo. The screenshot follows the
